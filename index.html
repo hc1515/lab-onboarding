@@ -3,1207 +3,153 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>实验室新人试用期闯关系统</title>
+    <title>实验室新人培训系统</title>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
+        * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
-            --primary: #6366f1;
-            --primary-dark: #4f46e5;
-            --success: #10b981;
-            --warning: #f59e0b;
-            --danger: #ef4444;
-            --glass-bg: rgba(255, 255, 255, 0.75);
-            --glass-border: rgba(255, 255, 255, 0.5);
+            --primary: #6366f1; --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
+            --glass-bg: rgba(255, 255, 255, 0.8); --glass-border: rgba(255, 255, 255, 0.6);
             --glass-shadow: 0 8px 32px rgba(31, 38, 135, 0.15);
-            --text-primary: #1f2937;
-            --text-secondary: #6b7280;
+            --text-primary: #1f2937; --text-secondary: #6b7280;
         }
-
         body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #e0e7ff 0%, #d1d5ff 25%, #c7b8ff 50%, #e0c3fc 75%, #f0e6ff 100%);
-            background-attachment: fixed;
-            color: var(--text-primary);
-            line-height: 1.6;
-            min-height: 100vh;
+            background-attachment: fixed; color: var(--text-primary); line-height: 1.6; min-height: 100vh;
         }
-
-        .container {
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px;
-            padding-bottom: 100px;
-        }
-
-        /* 玻璃拟态卡片基础样式 */
+        .container { max-width: 900px; margin: 0 auto; padding: 20px; padding-bottom: 100px; }
         .glass-card {
-            background: var(--glass-bg);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            box-shadow: var(--glass-shadow);
+            background: var(--glass-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border); border-radius: 20px; box-shadow: var(--glass-shadow);
         }
 
         /* 头部 */
-        .header {
-            padding: 30px 24px;
-            margin-bottom: 24px;
-            text-align: center;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .header::before {
-            content: '';
-            position: absolute;
-            top: -50%;
-            left: -50%;
-            width: 200%;
-            height: 200%;
-            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
-            pointer-events: none;
-        }
-
-        .header h1 {
-            font-size: 1.6rem;
-            margin-bottom: 8px;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .header p {
-            color: var(--text-secondary);
-            font-size: 0.95rem;
-        }
-
-        /* 顶部工具栏 */
-        .top-toolbar {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .toolbar-btn {
-            flex: 1;
-            min-width: 120px;
-            padding: 14px 20px;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-            font-weight: 500;
-        }
-
-        .toolbar-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
-        }
-
-        .toolbar-btn.primary {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-        }
-
-        .toolbar-btn.secondary {
-            background: rgba(255, 255, 255, 0.6);
-            color: var(--text-primary);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        /* 管理员模式开关 */
-        .admin-toggle {
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
-            background: rgba(255, 255, 255, 0.8);
-            backdrop-filter: blur(10px);
-            border-radius: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .switch {
-            position: relative;
-            width: 50px;
-            height: 26px;
-        }
-
-        .switch input {
-            opacity: 0;
-            width: 0;
-            height: 0;
-        }
-
-        .slider {
-            position: absolute;
-            cursor: pointer;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background-color: #ccc;
-            transition: .4s;
-            border-radius: 34px;
-        }
-
-        .slider:before {
-            position: absolute;
-            content: "";
-            height: 18px;
-            width: 18px;
-            left: 4px;
-            bottom: 4px;
-            background-color: white;
-            transition: .4s;
-            border-radius: 50%;
-        }
-
-        input:checked + .slider {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-        }
-
-        input:checked + .slider:before {
-            transform: translateX(24px);
-        }
-
-        .admin-badge {
-            position: fixed;
-            top: 70px;
-            right: 20px;
-            background: linear-gradient(135deg, #f59e0b, #fbbf24);
-            color: white;
-            padding: 6px 12px;
-            border-radius: 20px;
-            font-size: 0.75rem;
-            font-weight: 600;
-            z-index: 1000;
-            display: none;
-        }
-
-        .admin-badge.show {
-            display: block;
-        }
-
-        /* 用户信息 */
-        .user-info {
-            padding: 24px;
-            margin-bottom: 24px;
-        }
-
-        .user-info-row {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 12px;
-        }
-
-        .user-info-row:last-child {
-            margin-bottom: 0;
-        }
-
-        .user-info input {
-            flex: 1;
-            padding: 12px 16px;
-            border: 1px solid rgba(255, 255, 255, 0.6);
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 12px;
-            font-size: 0.95rem;
-            transition: all 0.3s;
-        }
-
-        .user-info input:focus {
-            outline: none;
-            border-color: var(--primary);
-            background: rgba(255, 255, 255, 0.8);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-        }
-
-        /* 进度概览 */
-        .progress-card {
-            padding: 24px;
-            margin-bottom: 24px;
-        }
-
-        .progress-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .progress-header span {
-            font-weight: 500;
-        }
-
-        .progress-bar {
-            height: 10px;
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 5px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, #6366f1, #8b5cf6, #a78bfa);
-            border-radius: 5px;
-            transition: width 0.5s ease;
-            box-shadow: 0 2px 8px rgba(99, 102, 241, 0.3);
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .stat-item {
-            text-align: center;
-            padding: 16px;
-            background: rgba(255, 255, 255, 0.4);
-            border-radius: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .stat-value {
-            font-size: 1.75rem;
-            font-weight: bold;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .stat-label {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
-
-        /* 角色选择 */
-        .role-selector {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 24px;
-        }
-
-        .role-btn {
-            flex: 1;
-            padding: 20px;
-            border: 2px solid rgba(255, 255, 255, 0.5);
-            background: rgba(255, 255, 255, 0.4);
-            border-radius: 16px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            text-align: center;
-        }
-
-        .role-btn:hover {
-            background: rgba(255, 255, 255, 0.6);
-            transform: translateY(-2px);
-        }
-
-        .role-btn.active {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.15);
-            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.2);
-        }
-
-        .role-btn .icon {
-            font-size: 2.5rem;
-            margin-bottom: 8px;
-            display: block;
-        }
-
-        .role-btn .title {
-            font-weight: 600;
-            font-size: 1.1rem;
-            color: var(--text-primary);
-        }
-
-        .role-btn .subtitle {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-            margin-top: 4px;
-        }
-
-        /* 关卡地图 */
-        .level-map {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-            margin-bottom: 24px;
-        }
-
-        .level-card {
-            padding: 24px;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
-            position: relative;
-            overflow: hidden;
-        }
-
-        .level-card::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: linear-gradient(135deg, rgba(255,255,255,0.4) 0%, transparent 50%);
-            pointer-events: none;
-        }
-
-        .level-card:hover {
-            transform: translateY(-3px);
-            box-shadow: 0 12px 40px rgba(31, 38, 135, 0.2);
-        }
-
-        .level-card.completed {
-            border-left-color: var(--success);
-        }
-
-        .level-card.current {
-            border-left-color: var(--primary);
-            box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.3), 0 8px 32px rgba(31, 38, 135, 0.2);
-        }
-
-        .level-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .level-number {
-            width: 56px;
-            height: 56px;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: bold;
-            font-size: 1.4rem;
-            flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-        }
-
-        .level-card.completed .level-number {
-            background: linear-gradient(135deg, #10b981, #34d399);
-            color: white;
-        }
-
-        .level-card.current .level-number {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-        }
-
-        .level-card:not(.completed):not(.current) .level-number {
-            background: rgba(255, 255, 255, 0.6);
-            color: var(--text-secondary);
-        }
-
-        .level-info {
-            flex: 1;
-        }
-
-        .level-info h3 {
-            font-size: 1.15rem;
-            margin-bottom: 6px;
-            color: var(--text-primary);
-        }
-
-        .level-info p {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .level-status {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 0.8rem;
-            font-weight: 500;
-            background: rgba(255, 255, 255, 0.6);
-            color: var(--text-secondary);
-        }
-
-        .level-card.completed .level-status {
-            background: rgba(16, 185, 129, 0.15);
-            color: var(--success);
-        }
-
-        .level-card.current .level-status {
-            background: rgba(99, 102, 241, 0.15);
-            color: var(--primary);
-        }
-
-        /* 详情页 */
-        .detail-view {
-            display: none;
-        }
-
-        .detail-view.active {
-            display: block;
-        }
-
-        .detail-card {
-            padding: 28px;
-            margin-bottom: 24px;
-        }
-
-        .detail-header {
-            display: flex;
-            align-items: center;
-            gap: 16px;
-            margin-bottom: 28px;
-            padding-bottom: 20px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .back-btn {
-            padding: 10px 18px;
-            border: none;
-            background: rgba(255, 255, 255, 0.6);
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-            font-weight: 500;
-        }
-
-        .back-btn:hover {
-            background: rgba(255, 255, 255, 0.9);
-            transform: translateX(-2px);
-        }
-
-        .detail-header h2 {
-            flex: 1;
-            font-size: 1.3rem;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        /* 任务列表 */
-        .task-section h3 {
-            margin-bottom: 20px;
-            font-size: 1.1rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .task-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 28px;
-        }
-
-        .task-item {
-            display: flex;
-            align-items: flex-start;
-            gap: 14px;
-            padding: 18px;
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 14px;
-            transition: all 0.3s ease;
-            cursor: pointer;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .task-item:hover {
-            background: rgba(255, 255, 255, 0.7);
-            transform: translateX(4px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .task-checkbox {
-            width: 26px;
-            height: 26px;
-            border: 2px solid rgba(99, 102, 241, 0.3);
-            border-radius: 8px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            flex-shrink: 0;
-            margin-top: 2px;
-            transition: all 0.2s ease;
-            background: rgba(255, 255, 255, 0.8);
-        }
-
-        .task-checkbox:hover {
-            border-color: var(--primary);
-        }
-
-        .task-checkbox.checked {
-            background: linear-gradient(135deg, #10b981, #34d399);
-            border-color: var(--success);
-            color: white;
-            transform: scale(1.05);
-        }
-
-        .task-content {
-            flex: 1;
-        }
-
-        .task-title {
-            font-weight: 500;
-            margin-bottom: 6px;
-            font-size: 0.95rem;
-        }
-
-        .task-desc {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            line-height: 1.5;
-        }
-
-        /* 资源链接 */
-        .resource-section {
-            margin-bottom: 28px;
-        }
-
-        .resource-section h3 {
-            margin-bottom: 16px;
-            font-size: 1.1rem;
-        }
-
-        .resource-list {
-            display: grid;
-            gap: 10px;
-        }
-
-        .resource-item {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            padding: 16px;
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 12px;
-            text-decoration: none;
-            color: inherit;
-            transition: all 0.3s;
-            border: 1px solid rgba(255, 255, 255, 0.3);
-        }
-
-        .resource-item:hover {
-            background: rgba(255, 255, 255, 0.8);
-            transform: translateX(4px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        }
-
-        .resource-icon {
-            font-size: 1.5rem;
-            width: 40px;
-            height: 40px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: rgba(99, 102, 241, 0.1);
-            border-radius: 10px;
-        }
-
-        .resource-info {
-            flex: 1;
-        }
-
-        .resource-title {
-            font-weight: 500;
-            font-size: 0.95rem;
-            margin-bottom: 3px;
-        }
-
-        .resource-desc {
-            font-size: 0.8rem;
-            color: var(--text-secondary);
-        }
-
-        .resource-arrow {
-            color: var(--text-secondary);
-            font-size: 1.2rem;
-        }
-
-        /* 日报区域 */
-        .report-section {
-            background: rgba(254, 252, 232, 0.6);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 24px;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .report-section h3 {
-            margin-bottom: 16px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            font-size: 1.1rem;
-        }
-
-        .report-list {
-            display: flex;
-            flex-direction: column;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-
-        .report-item {
-            background: rgba(255, 255, 255, 0.9);
-            padding: 20px;
-            border-radius: 12px;
-            border-left: 4px solid var(--warning);
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-
-        .report-date {
-            font-size: 0.85rem;
-            color: var(--text-secondary);
-            margin-bottom: 12px;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .report-level-badge {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-            padding: 2px 10px;
-            border-radius: 12px;
-            font-size: 0.75rem;
-        }
-
-        .report-content h4 {
-            font-size: 0.9rem;
-            color: var(--primary);
-            margin: 12px 0 6px;
-        }
-
-        .report-content h4:first-child {
-            margin-top: 0;
-        }
-
-        .report-content p {
-            font-size: 0.9rem;
-            color: var(--text-primary);
-            line-height: 1.6;
-            margin-bottom: 8px;
-        }
-
-        .priority-high { color: #ef4444; font-weight: 500; }
-        .priority-medium { color: #f59e0b; font-weight: 500; }
-        .priority-normal { color: #10b981; font-weight: 500; }
-
-        .add-report-btn {
-            width: 100%;
-            padding: 16px;
-            border: 2px dashed rgba(99, 102, 241, 0.4);
-            background: rgba(255, 255, 255, 0.5);
-            border-radius: 12px;
-            cursor: pointer;
-            color: var(--primary);
-            transition: all 0.3s;
-            font-weight: 500;
-            font-size: 1rem;
-        }
-
-        .add-report-btn:hover {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.1);
-        }
-
-        /* 日报弹窗 */
-        .modal {
-            display: none;
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            bottom: 0;
-            background: rgba(0, 0, 0, 0.5);
-            backdrop-filter: blur(4px);
-            z-index: 1000;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-        }
-
-        .modal.active {
-            display: flex;
-        }
-
-        .modal-content {
-            background: rgba(255, 255, 255, 0.98);
-            backdrop-filter: blur(20px);
-            border-radius: 20px;
-            padding: 28px;
-            width: 100%;
-            max-width: 600px;
-            max-height: 90vh;
-            overflow-y: auto;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .modal-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 24px;
-        }
-
-        .modal-header h3 {
-            font-size: 1.25rem;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-
-        .close-btn {
-            background: none;
-            border: none;
-            font-size: 1.8rem;
-            cursor: pointer;
-            color: var(--text-secondary);
-            transition: color 0.3s;
-            width: 36px;
-            height: 36px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 50%;
-        }
-
-        .close-btn:hover {
-            color: var(--danger);
-            background: rgba(239, 68, 68, 0.1);
-        }
-
-        .form-group {
-            margin-bottom: 20px;
-        }
-
-        .form-group label {
-            display: block;
-            margin-bottom: 8px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            color: var(--text-primary);
-        }
-
-        .form-group label .hint {
-            font-weight: normal;
-            color: var(--text-secondary);
-            font-size: 0.8rem;
-        }
-
-        .form-group input,
-        .form-group textarea,
-        .form-group select {
-            width: 100%;
-            padding: 14px;
-            border: 1px solid rgba(99, 102, 241, 0.2);
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 12px;
-            font-size: 0.95rem;
-            font-family: inherit;
-            transition: all 0.3s;
-        }
-
-        .form-group input:focus,
-        .form-group textarea:focus,
-        .form-group select:focus {
-            outline: none;
-            border-color: var(--primary);
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
-        }
-
-        .form-group textarea {
-            min-height: 100px;
-            resize: vertical;
-        }
-
-        .priority-select {
-            display: flex;
-            gap: 12px;
-            margin-top: 8px;
-        }
-
-        .priority-option {
-            flex: 1;
-            padding: 10px;
-            border: 2px solid rgba(99, 102, 241, 0.2);
-            background: rgba(255, 255, 255, 0.6);
-            border-radius: 10px;
-            cursor: pointer;
-            text-align: center;
-            transition: all 0.3s;
-            font-size: 0.9rem;
-        }
-
-        .priority-option:hover {
-            border-color: var(--primary);
-        }
-
-        .priority-option.selected {
-            border-color: var(--primary);
-            background: rgba(99, 102, 241, 0.15);
-            font-weight: 500;
-        }
-
-        .priority-option[data-priority="high"].selected {
-            border-color: #ef4444;
-            background: rgba(239, 68, 68, 0.1);
-            color: #ef4444;
-        }
-
-        .priority-option[data-priority="medium"].selected {
-            border-color: #f59e0b;
-            background: rgba(245, 158, 11, 0.1);
-            color: #f59e0b;
-        }
-
-        .priority-option[data-priority="normal"].selected {
-            border-color: #10b981;
-            background: rgba(16, 185, 129, 0.1);
-            color: #10b981;
-        }
-
-        .submit-btn {
-            width: 100%;
-            padding: 16px;
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: 500;
-            margin-top: 8px;
-        }
-
-        .submit-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.4);
-        }
+        .header { padding: 30px 24px; margin-bottom: 24px; text-align: center; }
+        .header h1 { font-size: 1.6rem; margin-bottom: 8px; background: linear-gradient(135deg, #4f46e5, #7c3aed); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .header p { color: var(--text-secondary); font-size: 0.95rem; }
+
+        /* 管理员开关 */
+        .admin-toggle { position: fixed; top: 20px; right: 20px; z-index: 1000; display: flex; align-items: center; gap: 8px; padding: 10px 16px; background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(10px); border-radius: 30px; border: 1px solid rgba(255, 255, 255, 0.5); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1); }
+        .switch { position: relative; width: 50px; height: 26px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .4s; border-radius: 34px; }
+        .slider:before { position: absolute; content: ""; height: 18px; width: 18px; left: 4px; bottom: 4px; background-color: white; transition: .4s; border-radius: 50%; }
+        input:checked + .slider { background: linear-gradient(135deg, #6366f1, #8b5cf6); }
+        input:checked + .slider:before { transform: translateX(24px); }
+
+        /* 导航栏 */
+        .nav-tabs { display: flex; gap: 12px; margin-bottom: 24px; overflow-x: auto; padding-bottom: 4px; }
+        .nav-tab { flex: 1; min-width: 100px; padding: 14px 20px; border: none; background: rgba(255, 255, 255, 0.6); border-radius: 12px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: all 0.3s; white-space: nowrap; }
+        .nav-tab:hover { background: rgba(255, 255, 255, 0.8); transform: translateY(-2px); }
+        .nav-tab.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3); }
+
+        /* 仪表盘 */
+        .dashboard-card { padding: 24px; margin-bottom: 24px; }
+        .dashboard-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
+        .dashboard-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-bottom: 24px; }
+        .stat-box { padding: 20px; background: rgba(255, 255, 255, 0.5); border-radius: 16px; text-align: center; }
+        .stat-number { font-size: 2rem; font-weight: bold; color: var(--primary); }
+        .stat-label { font-size: 0.85rem; color: var(--text-secondary); margin-top: 4px; }
+        .progress-bar { height: 10px; background: rgba(255, 255, 255, 0.5); border-radius: 5px; overflow: hidden; margin-top: 8px; }
+        .progress-fill { height: 100%; background: linear-gradient(90deg, #6366f1, #8b5cf6); border-radius: 5px; transition: width 0.5s ease; }
+
+        /* 今日计划卡片 */
+        .today-plan { padding: 24px; margin-bottom: 24px; background: linear-gradient(135deg, rgba(99, 102, 241, 0.1), rgba(139, 92, 246, 0.1)); border: 2px solid rgba(99, 102, 241, 0.3); }
+        .today-plan h3 { margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+        .plan-course { display: flex; align-items: center; gap: 12px; padding: 16px; background: rgba(255, 255, 255, 0.7); border-radius: 12px; margin-bottom: 12px; }
+        .plan-course-icon { width: 48px; height: 48px; background: linear-gradient(135deg, #6366f1, #8b5cf6); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; }
+        .plan-course-info { flex: 1; }
+        .plan-course-title { font-weight: 600; margin-bottom: 4px; }
+        .plan-course-meta { font-size: 0.85rem; color: var(--text-secondary); }
+        .plan-actions { display: flex; gap: 12px; margin-top: 16px; }
+        .btn { padding: 12px 24px; border: none; border-radius: 10px; cursor: pointer; font-size: 0.95rem; font-weight: 500; transition: all 0.3s; }
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+        .btn-secondary { background: rgba(255, 255, 255, 0.6); color: var(--text-primary); border: 1px solid rgba(0,0,0,0.1); }
+        .btn-success { background: linear-gradient(135deg, #10b981, #34d399); color: white; }
+        .btn:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(0,0,0,0.15); }
+
+        /* 课程库 */
+        .course-filters { display: flex; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+        .filter-btn { padding: 8px 16px; border: 1px solid rgba(99, 102, 241, 0.3); background: rgba(255, 255, 255, 0.5); border-radius: 20px; cursor: pointer; font-size: 0.85rem; transition: all 0.3s; }
+        .filter-btn:hover, .filter-btn.active { background: var(--primary); color: white; }
+        .course-list { display: flex; flex-direction: column; gap: 12px; }
+        .course-item { display: flex; align-items: center; gap: 16px; padding: 20px; background: rgba(255, 255, 255, 0.6); border-radius: 16px; border-left: 4px solid transparent; transition: all 0.3s; }
+        .course-item:hover { transform: translateX(4px); background: rgba(255, 255, 255, 0.8); }
+        .course-item.completed { border-left-color: var(--success); }
+        .course-item.in-progress { border-left-color: var(--warning); }
+        .course-item.required { border-left-color: var(--danger); }
+        .course-status { width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; transition: all 0.3s; }
+        .course-status.unchecked { border: 2px solid rgba(99, 102, 241, 0.3); background: white; }
+        .course-status.checked { background: linear-gradient(135deg, #10b981, #34d399); color: white; }
+        .course-info { flex: 1; }
+        .course-title { font-weight: 600; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+        .course-badge { font-size: 0.7rem; padding: 2px 8px; border-radius: 10px; font-weight: 500; }
+        .badge-required { background: rgba(239, 68, 68, 0.15); color: var(--danger); }
+        .badge-optional { background: rgba(107, 114, 128, 0.15); color: var(--text-secondary); }
+        .course-meta { font-size: 0.85rem; color: var(--text-secondary); display: flex; gap: 16px; flex-wrap: wrap; }
+        .course-link { padding: 8px 16px; background: rgba(99, 102, 241, 0.1); color: var(--primary); border-radius: 8px; text-decoration: none; font-size: 0.85rem; transition: all 0.3s; }
+        .course-link:hover { background: var(--primary); color: white; }
+        .course-progress { width: 100px; }
+        .progress-text { font-size: 0.8rem; color: var(--text-secondary); margin-bottom: 4px; }
+
+        /* 日报 */
+        .report-form { padding: 24px; }
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; }
+        .form-group label .hint { font-weight: normal; color: var(--text-secondary); font-size: 0.85rem; }
+        .form-control { width: 100%; padding: 14px; border: 1px solid rgba(99, 102, 241, 0.2); background: rgba(255, 255, 255, 0.8); border-radius: 12px; font-size: 0.95rem; font-family: inherit; }
+        .form-control:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1); }
+        textarea.form-control { min-height: 100px; resize: vertical; }
+        .course-selector { display: flex; flex-direction: column; gap: 8px; }
+        .course-option { display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: rgba(255, 255, 255, 0.6); border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        .course-option:hover { background: rgba(255, 255, 255, 0.9); }
+        .course-option input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--primary); }
+
+        /* 管理员面板 */
+        .admin-section { display: none; padding: 24px; margin-bottom: 24px; }
+        .admin-section.show { display: block; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 24px; }
+
+        /* 课程编辑表单 */
+        .course-edit-form { display: grid; gap: 16px; }
+        .form-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+        .form-field label { display: block; margin-bottom: 6px; font-size: 0.9rem; font-weight: 500; }
+        .form-field input, .form-field select, .form-field textarea { width: 100%; padding: 12px; border: 1px solid rgba(99, 102, 241, 0.3); background: rgba(255, 255, 255, 0.8); border-radius: 10px; font-size: 0.9rem; }
+        .form-field textarea { min-height: 80px; resize: vertical; }
+
+        /* 每日计划编辑 */
+        .daily-plan-editor { padding: 24px; }
+        .day-plan-item { background: rgba(255, 255, 255, 0.6); padding: 20px; border-radius: 16px; margin-bottom: 16px; }
+        .day-plan-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .day-plan-title { font-weight: 600; font-size: 1.1rem; }
+        .course-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        .course-tag { padding: 6px 12px; background: rgba(99, 102, 241, 0.1); color: var(--primary); border-radius: 20px; font-size: 0.8rem; display: flex; align-items: center; gap: 6px; }
+        .course-tag button { background: none; border: none; cursor: pointer; color: var(--danger); font-size: 1rem; }
+        .add-course-to-day { margin-top: 12px; }
+        .add-course-to-day select { padding: 10px; border-radius: 8px; border: 1px solid rgba(99, 102, 241, 0.3); background: white; margin-right: 8px; }
 
         /* 底部导航 */
-        .bottom-nav {
-            position: fixed;
-            bottom: 0;
-            left: 0;
-            right: 0;
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(20px);
-            padding: 12px 24px;
-            box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1);
-            display: flex;
-            gap: 12px;
-            justify-content: center;
-            border-top: 1px solid rgba(255, 255, 255, 0.5);
-            z-index: 100;
-        }
+        .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(20px); padding: 12px 24px; box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.1); display: flex; gap: 12px; justify-content: center; border-top: 1px solid rgba(255, 255, 255, 0.5); z-index: 100; }
+        .nav-btn { flex: 1; max-width: 200px; padding: 14px 24px; border: none; border-radius: 12px; font-size: 0.95rem; cursor: pointer; transition: all 0.3s; font-weight: 500; display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .nav-btn.active { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: white; }
+        .nav-btn:not(.active) { background: rgba(255, 255, 255, 0.6); color: var(--text-primary); }
 
-        .nav-btn {
-            flex: 1;
-            max-width: 200px;
-            padding: 14px 24px;
-            border: none;
-            border-radius: 12px;
-            font-size: 0.95rem;
-            cursor: pointer;
-            transition: all 0.3s;
-            font-weight: 500;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .nav-btn.active {
-            background: linear-gradient(135deg, #6366f1, #8b5cf6);
-            color: white;
-            box-shadow: 0 4px 16px rgba(99, 102, 241, 0.3);
-        }
-
-        .nav-btn:not(.active) {
-            background: rgba(255, 255, 255, 0.6);
-            color: var(--text-primary);
-        }
-
-        .nav-btn:hover {
-            transform: translateY(-2px);
-        }
-
-        /* 管理员编辑模式 */
-        .admin-panel {
-            display: none;
-            padding: 24px;
-            margin-bottom: 24px;
-        }
-
-        .admin-panel.show {
-            display: block;
-        }
-
-        .admin-panel h3 {
-            margin-bottom: 16px;
-            color: var(--warning);
-        }
-
-        .admin-actions {
-            display: flex;
-            gap: 12px;
-            flex-wrap: wrap;
-        }
-
-        .admin-btn {
-            padding: 12px 20px;
-            border: none;
-            border-radius: 10px;
-            cursor: pointer;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-        }
-
-        .admin-btn.primary {
-            background: linear-gradient(135deg, #f59e0b, #fbbf24);
-            color: white;
-        }
-
-        .admin-btn.secondary {
-            background: rgba(255, 255, 255, 0.6);
-            color: var(--text-primary);
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .admin-btn:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-
-        /* 编辑表单 */
-        .edit-form {
-            display: none;
-            padding: 24px;
-            margin-bottom: 24px;
-        }
-
-        .edit-form.show {
-            display: block;
-        }
-
-        .edit-form h3 {
-            margin-bottom: 20px;
-        }
-
-        .edit-field {
-            margin-bottom: 16px;
-        }
-
-        .edit-field label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-            font-size: 0.9rem;
-        }
-
-        .edit-field input,
-        .edit-field textarea {
-            width: 100%;
-            padding: 12px;
-            border: 1px solid rgba(99, 102, 241, 0.3);
-            background: rgba(255, 255, 255, 0.8);
-            border-radius: 10px;
-            font-size: 0.9rem;
-        }
-
-        .edit-field textarea {
-            min-height: 80px;
-            resize: vertical;
-        }
-
-        .edit-actions {
-            display: flex;
-            gap: 12px;
-            margin-top: 20px;
-        }
-
-        .task-edit-item {
-            background: rgba(255, 255, 255, 0.6);
-            padding: 16px;
-            border-radius: 12px;
-            margin-bottom: 12px;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .task-edit-item input {
-            margin-bottom: 8px;
-        }
-
-        .remove-btn {
-            background: rgba(239, 68, 68, 0.1);
-            color: var(--danger);
-            border: none;
-            padding: 6px 12px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-size: 0.8rem;
-        }
-
-        .add-btn {
-            background: rgba(16, 185, 129, 0.1);
-            color: var(--success);
-            border: 2px dashed var(--success);
-            padding: 12px;
-            border-radius: 10px;
-            cursor: pointer;
-            width: 100%;
-            font-size: 0.9rem;
-            transition: all 0.3s;
-        }
-
-        .add-btn:hover {
-            background: rgba(16, 185, 129, 0.2);
-        }
-
-        /* 日报汇总视图 */
-        .reports-summary {
-            background: rgba(255, 255, 255, 0.6);
-            border-radius: 16px;
-            padding: 24px;
-            margin-bottom: 24px;
-            border: 1px solid rgba(255, 255, 255, 0.5);
-        }
-
-        .reports-summary h3 {
-            margin-bottom: 20px;
-            font-size: 1.1rem;
-        }
-
-        .level-selector {
-            margin-bottom: 16px;
-        }
-
-        .level-selector label {
-            display: block;
-            margin-bottom: 8px;
-            font-weight: 500;
-        }
-
-        .reports-list-all {
-            display: flex;
-            flex-direction: column;
-            gap: 16px;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 60px 20px;
-            color: var(--text-secondary);
-        }
-
-        .empty-state-icon {
-            font-size: 4rem;
-            margin-bottom: 16px;
-            opacity: 0.5;
-        }
+        /* 隐藏/显示 */
+        .view-section { display: none; }
+        .view-section.active { display: block; }
 
         /* 响应式 */
         @media (max-width: 640px) {
-            .container {
-                padding: 12px;
-                padding-bottom: 100px;
-            }
-
-            .header {
-                padding: 24px 20px;
-            }
-
-            .header h1 {
-                font-size: 1.3rem;
-            }
-
-            .top-toolbar {
-                flex-direction: column;
-            }
-
-            .toolbar-btn {
-                width: 100%;
-            }
-
-            .stats {
-                grid-template-columns: 1fr;
-            }
-
-            .role-selector {
-                flex-direction: column;
-            }
-
-            .level-header {
-                flex-wrap: wrap;
-            }
-
-            .level-status {
-                width: 100%;
-                margin-top: 8px;
-                margin-left: 72px;
-            }
-
-            .bottom-nav {
-                padding: 12px;
-            }
-
-            .nav-btn {
-                padding: 12px 16px;
-                font-size: 0.9rem;
-            }
-
-            .admin-toggle {
-                top: 10px;
-                right: 10px;
-                padding: 8px 12px;
-            }
-
-            .modal-content {
-                padding: 20px;
-            }
-
-            .priority-select {
-                flex-direction: column;
-            }
+            .container { padding: 12px; padding-bottom: 100px; }
+            .dashboard-stats { grid-template-columns: 1fr; }
+            .nav-tabs { overflow-x: scroll; }
+            .form-row { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
-    <!-- 管理员模式开关 -->
+    <!-- 管理员开关 -->
     <div class="admin-toggle">
         <span style="font-size: 0.85rem; font-weight: 500;">管理员</span>
         <label class="switch">
@@ -1211,374 +157,379 @@
             <span class="slider"></span>
         </label>
     </div>
-    <div class="admin-badge" id="admin-badge">管理员模式</div>
 
     <div class="container">
         <!-- 头部 -->
         <div class="header glass-card">
-            <h1>🎮 实验室新人试用期闯关系统</h1>
-            <p>完成每一关的任务，记录成长轨迹，顺利转正！</p>
+            <h1 id="page-title">🎮 实验室新人培训系统</h1>
+            <p id="page-subtitle">完成课程学习，记录每日成长，顺利获得上岗证！</p>
         </div>
 
-        <!-- 顶部工具栏 -->
-        <div class="top-toolbar">
-            <button class="toolbar-btn secondary" onclick="exportToWord()">
-                📄 导出Word
-            </button>
-            <button class="toolbar-btn secondary" onclick="exportToPDF()">
-                📑 导出PDF
-            </button>
+        <!-- 顶部导航 -->
+        <div class="nav-tabs" id="main-nav">
+            <button class="nav-tab active" onclick="showView('dashboard')">📊 首页</button>
+            <button class="nav-tab" onclick="showView('today')">📅 今日计划</button>
+            <button class="nav-tab" onclick="showView('courses')">📚 课程库</button>
+            <button class="nav-tab" onclick="showView('reports')">📝 日报</button>
         </div>
 
-        <!-- 管理员面板 -->
-        <div class="admin-panel glass-card" id="admin-panel">
-            <h3>⚙️ 管理员配置</h3>
-            <p style="margin-bottom: 16px; color: var(--text-secondary);">
-                配置完成后，关闭管理员模式即可分享给新人使用
-            </p>
-            <div class="admin-actions">
-                <button class="admin-btn primary" onclick="editLevels()">编辑关卡</button>
-                <button class="admin-btn secondary" onclick="importBackup()">导入备份</button>
-                <button class="admin-btn secondary" onclick="exportBackup()">导出备份</button>
-                <button class="admin-btn secondary" onclick="resetAll()">重置所有</button>
-            </div>
+        <!-- 管理员导航（仅管理员可见） -->
+        <div class="nav-tabs" id="admin-nav" style="display: none;">
+            <button class="nav-tab" onclick="showAdminView('course-manage')">📖 课程管理</button>
+            <button class="nav-tab" onclick="showAdminView('plan-manage')">📆 每日计划</button>
+            <button class="nav-tab" onclick="showAdminView('data-manage')">💾 数据管理</button>
         </div>
 
-        <!-- 关卡编辑表单 -->
-        <div class="edit-form glass-card" id="edit-form">
-            <h3>编辑关卡</h3>
-            <div id="levels-edit-container">
-                <!-- 动态生成 -->
-            </div>
-            <button class="add-btn" onclick="addNewLevel()">+ 添加新关卡</button>
-            <div class="edit-actions">
-                <button class="admin-btn primary" onclick="saveLevels()">保存配置</button>
-                <button class="admin-btn secondary" onclick="cancelEdit()">取消</button>
-            </div>
-        </div>
+        <!-- ========== 用户视图 ========== -->
 
-        <!-- 用户信息 -->
-        <div class="user-info glass-card">
-            <div class="user-info-row">
-                <input type="text" id="user-name" placeholder="姓名" onchange="saveUserInfo()">
-                <input type="text" id="user-position" placeholder="岗位（工程师/专员）" onchange="saveUserInfo()">
-            </div>
-            <div class="user-info-row">
-                <input type="text" id="user-lab" placeholder="所在实验室" onchange="saveUserInfo()">
-                <input type="text" id="user-mentor" placeholder="带教师傅" onchange="saveUserInfo()">
-            </div>
-        </div>
-
-        <!-- 进度概览 -->
-        <div class="progress-card glass-card">
-            <div class="progress-header">
-                <span>总体进度</span>
-                <span id="progress-text">0%</span>
-            </div>
-            <div class="progress-bar">
-                <div class="progress-fill" id="progress-bar" style="width: 0%"></div>
-            </div>
-            <div class="stats">
-                <div class="stat-item">
-                    <div class="stat-value" id="completed-tasks">0</div>
-                    <div class="stat-label">已完成任务</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="total-reports">0</div>
-                    <div class="stat-label">日报数量</div>
-                </div>
-                <div class="stat-item">
-                    <div class="stat-value" id="current-level">1</div>
-                    <div class="stat-label">当前关卡</div>
-                </div>
-            </div>
-        </div>
-
-        <!-- 角色选择 -->
-        <div class="role-selector" id="role-selector">
-            <div class="role-btn active" onclick="selectRole('engineer')">
-                <span class="icon">👨‍🔬</span>
-                <div class="title">工程师</div>
-                <div class="subtitle">约1-2个月</div>
-            </div>
-            <div class="role-btn" onclick="selectRole('specialist')">
-                <span class="icon">👩‍💼</span>
-                <div class="title">专员/助理</div>
-                <div class="subtitle">约1个月</div>
-            </div>
-        </div>
-
-        <!-- 主视图区 -->
-        <div id="main-view">
-            <!-- 关卡地图 -->
-            <div class="level-map" id="level-map"></div>
-
-            <!-- 关卡详情 -->
-            <div class="detail-view" id="detail-view">
-                <div class="detail-card glass-card">
-                    <div class="detail-header">
-                        <button class="back-btn" onclick="backToMap()">← 返回</button>
-                        <h2 id="detail-title">关卡详情</h2>
+        <!-- 仪表盘首页 -->
+        <div id="view-dashboard" class="view-section active">
+            <div class="dashboard-card glass-card">
+                <div class="dashboard-header">
+                    <div>
+                        <h2>👋 欢迎，<span id="user-name-display">新人</span>！</h2>
+                        <p style="color: var(--text-secondary); margin-top: 4px;">今天是 <strong>Day <span id="current-day">1</span></strong>，继续加油！</p>
                     </div>
+                </div>
 
-                    <div class="task-section">
-                        <h3>📋 任务清单 <span style="font-size: 0.8rem; color: var(--text-secondary);">(点击勾选)</span></h3>
-                        <div class="task-list" id="task-list"></div>
+                <div class="dashboard-stats">
+                    <div class="stat-box">
+                        <div class="stat-number" id="stat-course-completed">0/0</div>
+                        <div class="stat-label">课程完成</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="course-progress-bar" style="width: 0%"></div>
+                        </div>
                     </div>
-
-                    <div class="resource-section">
-                        <h3>📚 学习资源</h3>
-                        <div class="resource-list" id="resource-list"></div>
+                    <div class="stat-box">
+                        <div class="stat-number" id="stat-report-count">0</div>
+                        <div class="stat-label">打卡天数</div>
                     </div>
+                </div>
 
-                    <div class="report-section">
-                        <h3>📝 学习日报</h3>
-                        <div class="report-list" id="report-list"></div>
-                        <button class="add-report-btn" onclick="openReportModal()">+ 添加日报</button>
+                <!-- 今日计划预览 -->
+                <div id="dashboard-today-plan">
+                    <h3 style="margin-bottom: 16px;">🎯 今日学习计划</h3>
+                    <div id="dashboard-plan-content">
+                        <p style="color: var(--text-secondary); text-align: center; padding: 40px;">加载中...</p>
                     </div>
                 </div>
             </div>
 
-            <!-- 日报汇总视图 -->
-            <div class="reports-summary glass-card" id="reports-view" style="display: none;">
-                <h3>📋 全部学习日报</h3>
-                <div class="reports-list-all" id="reports-list-all">
+            <!-- 快捷入口 -->
+            <div class="dashboard-card glass-card">
+                <h3 style="margin-bottom: 16px;">⚡ 快捷入口</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;">
+                    <button class="btn btn-primary" onclick="showView('today')">📅 查看今日计划</button>
+                    <button class="btn btn-secondary" onclick="showView('courses')">📚 浏览课程库</button>
+                    <button class="btn btn-success" onclick="showView('reports')">📝 写日报</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 今日计划详情 -->
+        <div id="view-today" class="view-section">
+            <div class="today-plan glass-card">
+                <h3>📅 Day <span id="today-day-number">1</span> · 今日计划</h3>
+                <div id="today-plan-list">
+                    <!-- 动态生成今日课程计划 -->
+                </div>
+
+                <div class="plan-actions">
+                    <button class="btn btn-success" onclick="showView('reports')">✅ 完成学习，去写日报</button>
+                    <button class="btn btn-secondary" onclick="showView('courses')">🔄 换其他课程学习</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 课程库 -->
+        <div id="view-courses" class="view-section">
+            <div class="glass-card" style="padding: 24px;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+                    <h2>📚 课程库</h2>
+                    <div id="course-stats-summary" style="font-size: 0.9rem; color: var(--text-secondary);"></div>
+                </div>
+
+                <!-- 筛选器 -->
+                <div class="course-filters">
+                    <button class="filter-btn active" onclick="filterCourses('all')">全部</button>
+                    <button class="filter-btn" onclick="filterCourses('required')">🔴 必学</button>
+                    <button class="filter-btn" onclick="filterCourses('in-progress')">🟡 进行中</button>
+                    <button class="filter-btn" onclick="filterCourses('completed')">🟢 已完成</button>
+                </div>
+
+                <!-- 课程列表 -->
+                <div class="course-list" id="course-list-container">
                     <!-- 动态生成 -->
                 </div>
-                <button class="add-report-btn" onclick="openReportModal()" style="margin-top: 16px;">+ 添加日报</button>
             </div>
+        </div>
+
+        <!-- 日报 -->
+        <div id="view-reports" class="view-section">
+            <div class="report-form glass-card">
+                <h2 style="margin-bottom: 24px;">📝 学习日报</h2>
+
+                <form onsubmit="saveReport(event)">
+                    <div class="form-group">
+                        <label>日期</label>
+                        <input type="date" class="form-control" id="report-date" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>今天是第几天</label>
+                        <input type="number" class="form-control" id="report-day" min="1" placeholder="例如：5" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label>今日学习内容 <span class="hint">（从课程库中选择今日学习的课程）</span></label>
+                        <div class="course-selector" id="report-course-selector">
+                            <!-- 动态生成课程选择 -->
+                        </div>
+                        <input type="text" class="form-control" id="report-other-content" placeholder="其他学习内容（可选）" style="margin-top: 12px;">
+                    </div>
+
+                    <div class="form-group">
+                        <label>核心收获 <span class="hint">（今天学到的最重要的1-2个点）</span></label>
+                        <textarea class="form-control" id="report-harvest" placeholder="记录今天最重要的收获..." required></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>遇到的问题 & 如何解决 <span class="hint">（记录问题场景+解决路径）</span></label>
+                        <textarea class="form-control" id="report-problem" placeholder="记录遇到的问题及解决方法..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label>明日计划</label>
+                        <input type="text" class="form-control" id="report-plan" placeholder="明天计划学习什么内容？">
+                    </div>
+
+                    <div class="form-group">
+                        <label>对培训的建议 <span class="hint">（可选）</span></label>
+                        <textarea class="form-control" id="report-suggestion" placeholder="对培训内容、方式的建议..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success" style="width: 100%;">💾 保存日报</button>
+                </form>
+
+                <!-- 历史日报 -->
+                <div style="margin-top: 40px;">
+                    <h3>📋 历史日报</h3>
+                    <div id="report-history-list" style="margin-top: 16px;">
+                        <!-- 动态生成 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========== 管理员视图 ========== -->
+
+        <!-- 课程管理 -->
+        <div id="admin-course-manage" class="admin-section glass-card">
+            <h2 style="margin-bottom: 24px;">📖 课程管理</h2>
+
+            <!-- 添加新课程 -->
+            <div style="margin-bottom: 24px;">
+                <button class="btn btn-primary" onclick="showCourseEditForm()">➕ 添加新课程</button>
+            </div>
+
+            <!-- 课程编辑表单 -->
+            <div id="course-edit-form" style="display: none; margin-bottom: 24px; padding: 20px; background: rgba(255,255,255,0.6); border-radius: 16px;">
+                <h3 id="course-form-title">添加课程</h3>
+                <input type="hidden" id="course-edit-id">
+
+                <div class="course-edit-form" style="margin-top: 16px;">
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>课程名称 *</label>
+                            <input type="text" id="course-name" placeholder="例如：SEM设备介绍" required>
+                        </div>
+                        <div class="form-field">
+                            <label>课程类型</label>
+                            <select id="course-type">
+                                <option value="required">🔴 必学（上岗证必需）</option>
+                                <option value="optional">⚪ 选学（建议学习）</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>所属类别</label>
+                            <select id="course-category">
+                                <option value="basic">基础培训</option>
+                                <option value="equipment">设备培训</option>
+                                <option value="safety">安全培训</option>
+                                <option value="process">流程培训</option>
+                                <option value="other">其他</option>
+                            </select>
+                        </div>
+                        <div class="form-field">
+                            <label>预计时长（小时）</label>
+                            <input type="number" id="course-duration" placeholder="2" min="0.5" step="0.5">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-field">
+                            <label>学习链接</label>
+                            <input type="url" id="course-link" placeholder="https://...">
+                        </div>
+                        <div class="form-field">
+                            <label>学习形式</label>
+                            <select id="course-format">
+                                <option value="video">📹 视频课</option>
+                                <option value="document">📄 文档</option>
+                                <option value="offline">👨‍🏫 线下培训</option>
+                                <option value="practice">🔧 实操练习</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-field">
+                        <label>课程简介</label>
+                        <input type="text" id="course-description" placeholder="简要介绍这门课程的内容">
+                    </div>
+
+                    <div class="form-field">
+                        <label>完成标准</label>
+                        <input type="text" id="course-completion-criteria" placeholder="例如：看完视频+通过测验">
+                    </div>
+
+                    <div class="form-field">
+                        <label>关联上岗证</label>
+                        <input type="text" id="course-certification" placeholder="例如：SEM上岗证（多个用逗号分隔）">
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-top: 20px;">
+                        <button type="button" class="btn btn-primary" onclick="saveCourse()">保存课程</button>
+                        <button type="button" class="btn btn-secondary" onclick="hideCourseEditForm()">取消</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 课程列表 -->
+            <div id="admin-course-list">
+                <!-- 动态生成 -->
+            </div>
+        </div>
+
+        <!-- 每日计划管理 -->
+        <div id="admin-plan-manage" class="admin-section glass-card">
+            <h2 style="margin-bottom: 24px;">📆 每日学习计划配置</h2>
+
+            <p style="color: var(--text-secondary); margin-bottom: 20px;">
+                为每一天配置建议学习的课程。新人打开网页时会看到当天的推荐计划。
+            </p>
+
+            <div class="daily-plan-editor" id="daily-plan-editor">
+                <!-- 动态生成每一天的计划编辑 -->
+            </div>
+
+            <div style="margin-top: 24px; text-align: center;">
+                <button class="btn btn-primary" onclick="addNewDayPlan()">➕ 添加新的一天</button>
+            </div>
+        </div>
+
+        <!-- 数据管理 -->
+        <div id="admin-data-manage" class="admin-section glass-card">
+            <h2 style="margin-bottom: 24px;">💾 数据管理</h2>
+
+            <div class="admin-grid">
+                <button class="btn btn-primary" onclick="exportAllData()">📥 导出所有数据</button>
+                <button class="btn btn-secondary" onclick="importData()">📤 导入数据</button>
+                <button class="btn btn-secondary" onclick="resetAllData()">🗑️ 重置所有数据</button>
+            </div>
+
+            <input type="file" id="import-file" accept=".json" style="display: none;" onchange="handleImport(event)">
         </div>
     </div>
 
     <!-- 底部导航 -->
     <div class="bottom-nav">
-        <button class="nav-btn active" onclick="showView('map')" id="btn-map">
-            🗺️ 培训地图
-        </button>
-        <button class="nav-btn" onclick="showView('reports')" id="btn-reports">
-            📝 学习日报
-        </button>
+        <button class="nav-btn active" onclick="showView('dashboard')" id="nav-dashboard">🏠 首页</button>
+        <button class="nav-btn" onclick="showView('today')" id="nav-today">📅 今日</button>
+        <button class="nav-btn" onclick="showView('courses')" id="nav-courses">📚 课程</button>
+        <button class="nav-btn" onclick="showView('reports')" id="nav-reports">📝 日报</button>
     </div>
-
-    <!-- 日报弹窗 -->
-    <div class="modal" id="report-modal">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3>添加学习日报</h3>
-                <button class="close-btn" onclick="closeReportModal()">×</button>
-            </div>
-            <form onsubmit="saveReport(event)">
-                <div class="form-group">
-                    <label>日期</label>
-                    <input type="date" id="report-date" required>
-                </div>
-
-                <div class="form-group">
-                    <label>关联关卡</label>
-                    <select id="report-level" required>
-                        <option value="">请选择关卡</option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>今日核心收获 <span class="hint">（1-2个最重要的知识点/技能）</span></label>
-                    <textarea id="report-harvest" placeholder="记录今天学到的最重要的内容..." required></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>遇到的问题 & 如何解决 <span class="hint">（关键！记录问题场景+解决路径）</span></label>
-                    <textarea id="report-problem" placeholder="记录遇到的问题及解决方法..." required></textarea>
-                </div>
-
-                <div class="form-group">
-                    <label>明日明确目标 <span class="hint">（不超过3项，选择优先级）</span></label>
-                    <textarea id="report-goals" placeholder="明天要完成的目标..." required></textarea>
-                    <div class="priority-select">
-                        <div class="priority-option" data-priority="high" onclick="selectPriority('high')">
-                            🔴 高优先级
-                        </div>
-                        <div class="priority-option" data-priority="medium" onclick="selectPriority('medium')">
-                            🟡 中优先级
-                        </div>
-                        <div class="priority-option selected" data-priority="normal" onclick="selectPriority('normal')">
-                            🟢 普通
-                        </div>
-                    </div>
-                    <input type="hidden" id="report-priority" value="normal">
-                </div>
-
-                <div class="form-group">
-                    <label>对培训的建议 <span class="hint">（新人视角的宝贵反馈）</span></label>
-                    <textarea id="report-suggestion" placeholder="对培训内容、方式的建议..."></textarea>
-                </div>
-
-                <button type="submit" class="submit-btn">保存日报</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- 导入备份输入 -->
-    <input type="file" id="import-file" accept=".json" style="display: none;" onchange="handleImport(event)">
 
     <script>
-        // 默认关卡配置
-        const defaultLevels = {
-            engineer: [
+        // 管理员密码
+        const ADMIN_PASSWORD = 'lab2024';
+
+        // 默认数据结构
+        const defaultData = {
+            userInfo: { name: '', startDate: new Date().toISOString().split('T')[0] },
+            courses: [
                 {
                     id: 1,
-                    title: '第一关：新手村',
-                    subtitle: '入职配置 + 熟悉环境',
-                    duration: 'Day 1-3',
-                    tasks: [
-                        { id: '1-1', title: '加入企业微信群', desc: '请同事拉你进「部门群」「设备交流群」' },
-                        { id: '1-2', title: '开通系统账号', desc: '用个人手机号开通 CRM、供应商系统' },
-                        { id: '1-3', title: '完成公司级培训', desc: '2天课程：公司背景、制度、办公软件' },
-                        { id: '1-4', title: '了解实验室设备', desc: '知道实验室有哪些设备型号' },
-                        { id: '1-5', title: '写学习日报', desc: '按模板完成，发送培训群（连续3天）' }
-                    ],
-                    resources: [
-                        { title: '中台通讯录', desc: '查看成员分工', url: 'https://doc.weixin.qq.com/sheet/e3_AV0AfwaOAN0fbjuyTeDRr00cScXRa' },
-                        { title: 'CRM系统', desc: '每日登录使用', url: 'https://crmv2.shiyanjia.com' },
-                        { title: '供应商系统', desc: '设备参数查询', url: 'https://s.shiyanjia.com' }
-                    ]
+                    name: '供应商管理平台介绍',
+                    type: 'required',
+                    category: 'basic',
+                    duration: 1,
+                    link: '',
+                    format: 'video',
+                    description: '供应商管理平台各功能的使用介绍',
+                    completionCriteria: '看完视频',
+                    certification: '通用'
                 },
                 {
                     id: 2,
-                    title: '第二关：装备库',
-                    subtitle: '线上学习 + 理论掌握',
-                    duration: 'Day 4-15',
-                    tasks: [
-                        { id: '2-1', title: '完成线上培训课程', desc: '看完指定视频列表' },
-                        { id: '2-2', title: '通过线上测验', desc: '成绩 ≥ 85分（有1次补考机会）' },
-                        { id: '2-3', title: '整理学习笔记', desc: '能复述核心步骤和原理' },
-                        { id: '2-4', title: '持续写日报', desc: '培训期间每日填写' }
-                    ],
-                    resources: [
-                        { title: '培训课程库', desc: '线上学习资料', url: 'https://doc.weixin.qq.com/sheet/e3_AV0AfwaOAN0XsSJyLqAQvarswIYrX' },
-                        { title: '工程师日报模板', desc: '每日填写', url: 'https://doc.weixin.qq.com/sheet/e3_AV0AfwaOAN0M5f93Gh0STS0fC1CiH' }
-                    ]
+                    name: '实验室6S管理',
+                    type: 'required',
+                    category: 'safety',
+                    duration: 1.5,
+                    link: '',
+                    format: 'video',
+                    description: '6S（整理、整顿、清扫、清洁、素养、安全）的具体内容',
+                    completionCriteria: '看完视频+通过测验',
+                    certification: '通用'
                 },
                 {
                     id: 3,
-                    title: '第三关：实战营',
-                    subtitle: '线下带教 + 实操练习',
-                    duration: 'Day 16-30',
-                    tasks: [
-                        { id: '3-1', title: '观摩师傅操作', desc: '全程跟完 3 次以上' },
-                        { id: '3-2', title: '师傅指导下操作', desc: '在师傅监督下完成' },
-                        { id: '3-3', title: '独立操作（师傅在旁）', desc: '独立完成全流程，获取师傅签字' },
-                        { id: '3-4', title: '持续写日报', desc: '培训期间每日填写' }
-                    ],
-                    resources: [
-                        { title: '上岗证考核制度', desc: '详细了解考核标准', url: 'https://drive.weixin.qq.com/s?k=AO0AWwf-AAwcdk3vw6AV0AfwaOAN0' }
-                    ]
-                },
-                {
-                    id: 4,
-                    title: '第四关：考核战',
-                    subtitle: '通过考核 + 获取上岗证',
-                    duration: 'Day 30-60',
-                    tasks: [
-                        { id: '4-1', title: '通过线上考核', desc: '成绩 ≥ 85分' },
-                        { id: '4-2', title: '通过线下考核', desc: '成绩 ≥ 80分（良好），≥90分（优秀）' },
-                        { id: '4-3', title: '提交考核材料', desc: '考核评分表 + 视频记录 → @刘洪辰' },
-                        { id: '4-4', title: '获取上岗证', desc: 'A级或B级上岗证' }
-                    ],
-                    resources: [
-                        { title: '转正汇报模板', desc: '准备转正汇报', url: 'https://doc.weixin.qq.com/doc/w3_AV0AfwaOAN05e59tAtKTV0Tkd1bDY' }
-                    ]
+                    name: 'SEM设备介绍',
+                    type: 'required',
+                    category: 'equipment',
+                    duration: 3,
+                    link: '',
+                    format: 'video',
+                    description: 'SEM扫描电镜的基本原理、操作方法和注意事项',
+                    completionCriteria: '看完视频+实操练习',
+                    certification: 'SEM上岗证'
                 }
             ],
-            specialist: [
-                {
-                    id: 1,
-                    title: '第一关：新手村',
-                    subtitle: '入职配置 + 熟悉环境',
-                    duration: 'Day 1-3',
-                    tasks: [
-                        { id: 's1-1', title: '加入企业微信群', desc: '请同事拉你进「部门群」「设备交流群」' },
-                        { id: 's1-2', title: '开通系统账号', desc: '用个人手机号开通 CRM、供应商系统' },
-                        { id: 's1-3', title: '完成公司级培训', desc: '2天课程：公司背景、制度、办公软件' },
-                        { id: 's1-4', title: '熟悉样品管理流程', desc: '了解样品流转全过程' }
-                    ],
-                    resources: [
-                        { title: '中台通讯录', desc: '查看成员分工', url: 'https://doc.weixin.qq.com/sheet/e3_AV0AfwaOAN0fbjuyTeDRr00cScXRa' },
-                        { title: 'CRM系统', desc: '每日登录使用', url: 'https://crmv2.shiyanjia.com' }
-                    ]
-                },
-                {
-                    id: 2,
-                    title: '第二关：装备库',
-                    subtitle: '线上学习 + 流程掌握',
-                    duration: 'Day 4-7',
-                    tasks: [
-                        { id: 's2-1', title: '完成线上培训课程', desc: '系统功能、样品管理、6S管理等' },
-                        { id: 's2-2', title: '通过线上测验', desc: '成绩 ≥ 85分' },
-                        { id: 's2-3', title: '熟悉设备基础', desc: '了解负责设备的基本情况' }
-                    ],
-                    resources: [
-                        { title: '培训课程库', desc: '专员必学课程', url: 'https://doc.weixin.qq.com/sheet/e3_AV0AfwaOAN0XsSJyLqAQvarswIYrX' },
-                        { title: '专员日报模板', desc: '每日填写', url: 'https://doc.weixin.qq.com/sheet/e3_AV0AfwaOAN0CeUQC6m5RgijuwuUXd' }
-                    ]
-                },
-                {
-                    id: 3,
-                    title: '第三关：实战营',
-                    subtitle: '线下带教 + 实操练习',
-                    duration: 'Day 8-20',
-                    tasks: [
-                        { id: 's3-1', title: '观摩学习', desc: '跟岗学习工作流程' },
-                        { id: 's3-2', title: '实操练习', desc: '在指导下完成样品处理等工作' },
-                        { id: 's3-3', title: '独立操作', desc: '独立完成日常工作' }
-                    ],
-                    resources: [
-                        { title: '助理培训计划', desc: '详细了解培训安排', url: 'https://drive.weixin.qq.com/s?k=AO0AWwf-AAwJlND43qAV0AfwaOAN0' }
-                    ]
-                },
-                {
-                    id: 4,
-                    title: '第四关：考核战',
-                    subtitle: '通过考核 + 转正',
-                    duration: 'Day 20-30',
-                    tasks: [
-                        { id: 's4-1', title: '通过线上考核', desc: '成绩 ≥ 85分' },
-                        { id: 's4-2', title: '通过线下实操考核', desc: '工作流程实操' },
-                        { id: 's4-3', title: '通过沟通考核', desc: '群消息沟通场景模拟' },
-                        { id: 's4-4', title: '准备转正汇报', desc: '按模板准备汇报材料' }
-                    ],
-                    resources: [
-                        { title: '转正汇报模板', desc: '准备转正汇报', url: 'https://doc.weixin.qq.com/doc/w3_AV0AfwaOAN05e59tAtKTV0Tkd1bDY' }
-                    ]
-                }
-            ]
+            dailyPlans: {
+                1: { courses: [1], note: '入职第一天，先熟悉平台' },
+                2: { courses: [2], note: '学习6S管理，了解实验室规范' },
+                3: { courses: [2], note: '继续6S学习，完成测验' },
+                4: { courses: [3], note: '开始SEM设备学习' },
+                5: { courses: [3], note: '继续SEM设备学习' }
+            },
+            reports: [],
+            courseProgress: {}, // { courseId: { status: 'completed'|'in-progress'|'not-started', progress: 0-100 } }
+            isAdmin: false
         };
 
-        // 应用数据
-        let appData = {
-            role: 'engineer',
-            userInfo: { name: '', position: '', lab: '', mentor: '' },
-            levels: {},
-            reports: [],
-            currentLevel: 1,
-            isAdmin: false,
-            levelsConfig: null
-        };
+        let appData = JSON.parse(JSON.stringify(defaultData));
 
         // 初始化
         function init() {
             loadData();
-            if (!appData.levelsConfig) {
-                appData.levelsConfig = JSON.parse(JSON.stringify(defaultLevels));
-            }
-            renderLevelMap();
-            updateProgress();
-            loadUserInfo();
+            updateDashboard();
+            renderCourseList();
+            renderReportCourseSelector();
+            renderReportHistory();
+            updateTodayPlan();
             document.getElementById('report-date').valueAsDate = new Date();
+
+            // 如果有名字，显示问候
+            if (appData.userInfo.name) {
+                document.getElementById('user-name-display').textContent = appData.userInfo.name;
+            }
         }
 
         // 加载数据
         function loadData() {
-            const saved = localStorage.getItem('lab-onboarding-v2');
+            const saved = localStorage.getItem('lab-training-v2');
             if (saved) {
                 appData = JSON.parse(saved);
             }
@@ -1586,709 +537,642 @@
 
         // 保存数据
         function saveData() {
-            localStorage.setItem('lab-onboarding-v2', JSON.stringify(appData));
+            localStorage.setItem('lab-training-v2', JSON.stringify(appData));
         }
-
-        // 加载用户信息
-        function loadUserInfo() {
-            document.getElementById('user-name').value = appData.userInfo.name || '';
-            document.getElementById('user-position').value = appData.userInfo.position || '';
-            document.getElementById('user-lab').value = appData.userInfo.lab || '';
-            document.getElementById('user-mentor').value = appData.userInfo.mentor || '';
-        }
-
-        // 保存用户信息
-        function saveUserInfo() {
-            appData.userInfo.name = document.getElementById('user-name').value;
-            appData.userInfo.position = document.getElementById('user-position').value;
-            appData.userInfo.lab = document.getElementById('user-lab').value;
-            appData.userInfo.mentor = document.getElementById('user-mentor').value;
-            saveData();
-        }
-
-        // 管理员密码 - 可以修改这里设置你的密码
-        const ADMIN_PASSWORD = 'lab2024';
 
         // 切换管理员模式
         function toggleAdminMode() {
             const isChecked = document.getElementById('admin-mode').checked;
 
             if (isChecked) {
-                // 开启管理员模式需要密码验证
                 const password = prompt('请输入管理员密码：');
                 if (password !== ADMIN_PASSWORD) {
                     alert('密码错误！');
                     document.getElementById('admin-mode').checked = false;
                     return;
                 }
-            }
-
-            appData.isAdmin = isChecked;
-            document.getElementById('admin-badge').classList.toggle('show', appData.isAdmin);
-            document.getElementById('admin-panel').classList.toggle('show', appData.isAdmin);
-
-            if (appData.isAdmin) {
-                document.getElementById('role-selector').style.display = 'flex';
+                appData.isAdmin = true;
+                document.getElementById('admin-nav').style.display = 'flex';
+                showAdminView('course-manage');
+            } else {
+                appData.isAdmin = false;
+                document.getElementById('admin-nav').style.display = 'none';
+                hideAllAdminViews();
+                showView('dashboard');
             }
             saveData();
         }
 
-        // 获取当前关卡配置
-        function getLevelsConfig() {
-            return appData.levelsConfig || defaultLevels;
-        }
+        // 显示视图
+        function showView(viewName) {
+            hideAllViews();
+            document.getElementById(`view-${viewName}`).classList.add('active');
 
-        // 选择角色
-        function selectRole(role) {
-            appData.role = role;
-            saveData();
+            // 更新底部导航
+            document.querySelectorAll('.bottom-nav .nav-btn').forEach(btn => btn.classList.remove('active'));
+            document.getElementById(`nav-${viewName}`).classList.add('active');
 
-            document.querySelectorAll('.role-btn').forEach((btn, index) => {
-                btn.classList.toggle('active',
-                    (role === 'engineer' && index === 0) ||
-                    (role === 'specialist' && index === 1)
-                );
-            });
-
-            renderLevelMap();
-            updateProgress();
-        }
-
-        // 渲染关卡地图
-        function renderLevelMap() {
-            const mapContainer = document.getElementById('level-map');
-            const levels = getLevelsConfig()[appData.role];
-
-            let html = '';
-            levels.forEach((level, index) => {
-                const levelData = appData.levels[level.id] || { tasks: {} };
-                const totalTasks = level.tasks.length;
-                const completedTasks = Object.values(levelData.tasks).filter(t => t).length;
-                const isCompleted = completedTasks === totalTasks;
-                const isCurrent = index + 1 === appData.currentLevel;
-
-                let statusText = `${completedTasks}/${totalTasks}`;
-                if (isCompleted) statusText = '✓ 已完成';
-                else if (isCurrent) statusText = '进行中';
-
-                html += `
-                    <div class="level-card ${isCompleted ? 'completed' : ''} ${isCurrent ? 'current' : ''} glass-card"
-                         onclick="showLevelDetail(${level.id})">
-                        <div class="level-header">
-                            <div class="level-number">${isCompleted ? '✓' : level.id}</div>
-                            <div class="level-info">
-                                <h3>${level.title}</h3>
-                                <p>${level.subtitle} · ${level.duration}</p>
-                            </div>
-                            <div class="level-status">${statusText}</div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            mapContainer.innerHTML = html;
-        }
-
-        // 显示关卡详情
-        function showLevelDetail(levelId) {
-            const levels = getLevelsConfig()[appData.role];
-            const level = levels.find(l => l.id === levelId);
-            if (!level) return;
-
-            appData.currentLevel = levelId;
-            saveData();
-
-            document.getElementById('level-map').style.display = 'none';
-            document.getElementById('reports-view').style.display = 'none';
-            document.querySelector('.role-selector').style.display = 'none';
-            document.querySelector('.progress-card').style.display = 'none';
-
-            const detailView = document.getElementById('detail-view');
-            detailView.classList.add('active');
-
-            document.getElementById('detail-title').textContent = level.title;
-
-            renderTaskList(level, levelId);
-            renderResources(level);
-            renderReports();
-            updateProgress();
-        }
-
-        // 渲染任务列表
-        function renderTaskList(level, levelId) {
-            const taskList = document.getElementById('task-list');
-            const levelData = appData.levels[levelId] || { tasks: {} };
-
-            let html = '';
-            level.tasks.forEach(task => {
-                const isChecked = levelData.tasks[task.id] || false;
-                html += `
-                    <div class="task-item" onclick="toggleTask('${levelId}', '${task.id}', this)">
-                        <div class="task-checkbox ${isChecked ? 'checked' : ''}" data-task-id="${task.id}">
-                            ${isChecked ? '✓' : ''}
-                        </div>
-                        <div class="task-content">
-                            <div class="task-title">${task.title}</div>
-                            <div class="task-desc">${task.desc}</div>
-                        </div>
-                    </div>
-                `;
-            });
-
-            taskList.innerHTML = html;
-        }
-
-        // 渲染资源
-        function renderResources(level) {
-            const resourceList = document.getElementById('resource-list');
-            let html = '';
-            level.resources.forEach(res => {
-                html += `
-                    <a class="resource-item" href="${res.url}" target="_blank">
-                        <div class="resource-icon">🔗</div>
-                        <div class="resource-info">
-                            <div class="resource-title">${res.title}</div>
-                            <div class="resource-desc">${res.desc}</div>
-                        </div>
-                        <div class="resource-arrow">→</div>
-                    </a>
-                `;
-            });
-            resourceList.innerHTML = html;
-        }
-
-        // 返回地图
-        function backToMap() {
-            document.getElementById('detail-view').classList.remove('active');
-            document.getElementById('level-map').style.display = 'flex';
-            document.getElementById('reports-view').style.display = 'none';
-            document.querySelector('.role-selector').style.display = 'flex';
-            document.querySelector('.progress-card').style.display = 'block';
-            renderLevelMap();
-        }
-
-        // 切换任务状态
-        function toggleTask(levelId, taskId, element) {
-            if (!appData.levels[levelId]) {
-                appData.levels[levelId] = { tasks: {} };
-            }
-
-            const newState = !appData.levels[levelId].tasks[taskId];
-            appData.levels[levelId].tasks[taskId] = newState;
-            saveData();
-
-            const checkbox = element.querySelector('.task-checkbox');
-            checkbox.classList.toggle('checked', newState);
-            checkbox.textContent = newState ? '✓' : '';
-
-            updateProgress();
-        }
-
-        // 渲染日报列表
-        function renderReports() {
-            const listContainer = document.getElementById('report-list');
-            const currentReports = appData.reports.filter(r => r.levelId === appData.currentLevel);
-
-            if (currentReports.length === 0) {
-                listContainer.innerHTML = '<p style="color: var(--text-secondary); text-align: center; padding: 20px;">暂无日报，点击下方按钮添加</p>';
-                return;
-            }
-
-            let html = '';
-            currentReports.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(report => {
-                html += renderReportItem(report);
-            });
-
-            listContainer.innerHTML = html;
-        }
-
-        // 渲染单个日报
-        function renderReportItem(report) {
-            const priorityClass = `priority-${report.priority || 'normal'}`;
-            const priorityText = {
-                'high': '🔴 高优先级',
-                'medium': '🟡 中优先级',
-                'normal': '🟢 普通'
-            }[report.priority || 'normal'];
-
-            return `
-                <div class="report-item">
-                    <div class="report-date">
-                        ${report.date}
-                        <span class="report-level-badge">第${report.levelId}关</span>
-                    </div>
-                    <div class="report-content">
-                        <h4>🎯 今日核心收获</h4>
-                        <p>${report.harvest}</p>
-
-                        <h4>❓ 遇到的问题 & 解决</h4>
-                        <p>${report.problem}</p>
-
-                        <h4>📌 明日目标 <span class="${priorityClass}">${priorityText}</span></h4>
-                        <p>${report.goals}</p>
-
-                        ${report.suggestion ? `
-                        <h4>💡 对培训的建议</h4>
-                        <p>${report.suggestion}</p>
-                        ` : ''}
-                    </div>
-                </div>
-            `;
-        }
-
-        // 打开日报弹窗
-        function openReportModal() {
-            // 填充关卡选择器
-            const levelSelect = document.getElementById('report-level');
-            const levels = getLevelsConfig()[appData.role];
-
-            let options = '<option value="">请选择关卡</option>';
-            levels.forEach(level => {
-                const selected = level.id === appData.currentLevel ? 'selected' : '';
-                options += `<option value="${level.id}" ${selected}>${level.title}</option>`;
-            });
-            levelSelect.innerHTML = options;
-
-            document.getElementById('report-modal').classList.add('active');
-        }
-
-        // 关闭日报弹窗
-        function closeReportModal() {
-            document.getElementById('report-modal').classList.remove('active');
-            document.getElementById('report-date').valueAsDate = new Date();
-            document.getElementById('report-level').value = '';
-            document.getElementById('report-harvest').value = '';
-            document.getElementById('report-problem').value = '';
-            document.getElementById('report-goals').value = '';
-            document.getElementById('report-suggestion').value = '';
-            document.getElementById('report-priority').value = 'normal';
-
-            // 重置优先级选择
-            document.querySelectorAll('.priority-option').forEach(opt => {
-                opt.classList.remove('selected');
-            });
-            document.querySelector('.priority-option[data-priority="normal"]').classList.add('selected');
-        }
-
-        // 选择优先级
-        function selectPriority(priority) {
-            document.getElementById('report-priority').value = priority;
-            document.querySelectorAll('.priority-option').forEach(opt => {
-                opt.classList.remove('selected');
-            });
-            document.querySelector(`.priority-option[data-priority="${priority}"]`).classList.add('selected');
-        }
-
-        // 保存日报
-        function saveReport(event) {
-            event.preventDefault();
-
-            const report = {
-                id: Date.now(),
-                levelId: parseInt(document.getElementById('report-level').value),
-                date: document.getElementById('report-date').value,
-                harvest: document.getElementById('report-harvest').value,
-                problem: document.getElementById('report-problem').value,
-                goals: document.getElementById('report-goals').value,
-                priority: document.getElementById('report-priority').value,
-                suggestion: document.getElementById('report-suggestion').value
-            };
-
-            appData.reports.push(report);
-            saveData();
-
-            // 如果在详情页，刷新日报列表
-            if (document.getElementById('detail-view').classList.contains('active')) {
-                renderReports();
-            }
-
-            // 如果在日报汇总页，刷新列表
-            if (document.getElementById('reports-view').style.display !== 'none') {
-                renderAllReports();
-            }
-
-            closeReportModal();
-            updateProgress();
-        }
-
-        // 更新进度
-        function updateProgress() {
-            const levels = getLevelsConfig()[appData.role];
-            let totalTasks = 0;
-            let completedTasks = 0;
-
-            levels.forEach(level => {
-                totalTasks += level.tasks.length;
-                const levelData = appData.levels[level.id] || { tasks: {} };
-                completedTasks += Object.values(levelData.tasks).filter(t => t).length;
-            });
-
-            const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
-
-            document.getElementById('progress-bar').style.width = progress + '%';
-            document.getElementById('progress-text').textContent = progress + '%';
-            document.getElementById('completed-tasks').textContent = completedTasks;
-            document.getElementById('total-reports').textContent = appData.reports.length;
-            document.getElementById('current-level').textContent = appData.currentLevel;
-        }
-
-        // 底部导航切换
-        function showView(view) {
-            document.querySelectorAll('.nav-btn').forEach(btn => btn.classList.remove('active'));
-
-            if (view === 'map') {
-                document.getElementById('btn-map').classList.add('active');
-                document.getElementById('level-map').style.display = 'flex';
-                document.getElementById('detail-view').classList.remove('active');
-                document.getElementById('reports-view').style.display = 'none';
-                document.querySelector('.progress-card').style.display = 'block';
-                if (!appData.isAdmin) {
-                    document.querySelector('.role-selector').style.display = 'none';
-                }
-                renderLevelMap();
-            } else if (view === 'reports') {
-                document.getElementById('btn-reports').classList.add('active');
-                document.getElementById('level-map').style.display = 'none';
-                document.getElementById('detail-view').classList.remove('active');
-                document.querySelector('.role-selector').style.display = 'none';
-                document.querySelector('.progress-card').style.display = 'none';
-                document.getElementById('reports-view').style.display = 'block';
-                renderAllReports();
+            // 特定视图初始化
+            if (viewName === 'dashboard') updateDashboard();
+            if (viewName === 'today') updateTodayPlan();
+            if (viewName === 'courses') renderCourseList();
+            if (viewName === 'reports') {
+                renderReportCourseSelector();
+                renderReportHistory();
             }
         }
 
-        // 渲染所有日报
-        function renderAllReports() {
-            const container = document.getElementById('reports-list-all');
+        // 隐藏所有视图
+        function hideAllViews() {
+            document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active'));
+            hideAllAdminViews();
+        }
 
-            if (appData.reports.length === 0) {
+        // 显示管理员视图
+        function showAdminView(viewName) {
+            hideAllAdminViews();
+            document.getElementById(`admin-${viewName}`).classList.add('show');
+
+            if (viewName === 'course-manage') renderAdminCourseList();
+            if (viewName === 'plan-manage') renderDailyPlanEditor();
+        }
+
+        // 隐藏管理员视图
+        function hideAllAdminViews() {
+            document.querySelectorAll('.admin-section').forEach(s => s.classList.remove('show'));
+        }
+
+        // ========== 仪表盘功能 ==========
+
+        function updateDashboard() {
+            // 计算今天是第几天
+            const startDate = new Date(appData.userInfo.startDate);
+            const today = new Date();
+            const dayDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            const currentDay = dayDiff > 0 ? dayDiff : 1;
+            document.getElementById('current-day').textContent = currentDay;
+            document.getElementById('today-day-number').textContent = currentDay;
+            document.getElementById('report-day').value = currentDay;
+
+            // 统计课程完成
+            const totalCourses = appData.courses.length;
+            const completedCourses = Object.values(appData.courseProgress).filter(p => p.status === 'completed').length;
+            document.getElementById('stat-course-completed').textContent = `${completedCourses}/${totalCourses}`;
+            document.getElementById('course-progress-bar').style.width = `${(completedCourses / totalCourses * 100) || 0}%`;
+
+            // 统计日报
+            document.getElementById('stat-report-count').textContent = appData.reports.length;
+
+            // 更新今日计划预览
+            updateDashboardTodayPlan(currentDay);
+        }
+
+        function updateDashboardTodayPlan(day) {
+            const plan = appData.dailyPlans[day];
+            const container = document.getElementById('dashboard-plan-content');
+
+            if (!plan || !plan.courses || plan.courses.length === 0) {
                 container.innerHTML = `
-                    <div class="empty-state">
-                        <div class="empty-state-icon">📝</div>
-                        <p>还没有日报记录</p>
-                        <p style="font-size: 0.85rem; margin-top: 8px;">点击上方按钮添加第一篇日报</p>
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <div style="font-size: 3rem; margin-bottom: 12px;">🎯</div>
+                        <p>今天没有预设的学习计划</p>
+                        <button class="btn btn-primary" onclick="showView('courses')" style="margin-top: 16px;">去课程库自选</button>
+                    </div>
+                `;
+                return;
+            }
+
+            let html = `<div style="display: flex; flex-direction: column; gap: 12px;">`;
+            plan.courses.forEach(courseId => {
+                const course = appData.courses.find(c => c.id === courseId);
+                if (course) {
+                    html += `
+                        <div class="plan-course">
+                            <div class="plan-course-icon">📚</div>
+                            <div class="plan-course-info">
+                                <div class="plan-course-title">${course.name}</div>
+                                <div class="plan-course-meta">预计${course.duration}小时 · ${course.format === 'video' ? '📹视频' : '📄文档'}</div>
+                            </div>
+                        </div>
+                    `;
+                }
+            });
+            html += `</div>`;
+
+            if (plan.note) {
+                html += `<p style="margin-top: 12px; padding: 12px; background: rgba(255,255,255,0.5); border-radius: 8px; font-size: 0.9rem;">💡 ${plan.note}</p>`;
+            }
+
+            container.innerHTML = html;
+        }
+
+        // ========== 今日计划功能 ==========
+
+        function updateTodayPlan() {
+            const startDate = new Date(appData.userInfo.startDate);
+            const today = new Date();
+            const dayDiff = Math.floor((today - startDate) / (1000 * 60 * 60 * 24)) + 1;
+            const currentDay = dayDiff > 0 ? dayDiff : 1;
+
+            const plan = appData.dailyPlans[currentDay];
+            const container = document.getElementById('today-plan-list');
+
+            if (!plan || !plan.courses || plan.courses.length === 0) {
+                container.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <p style="color: var(--text-secondary); margin-bottom: 16px;">今天没有预设的学习计划</p>
+                        <p style="font-size: 0.9rem;">你可以：</p>
+                        <ul style="text-align: left; display: inline-block; margin-top: 12px; color: var(--text-secondary);">
+                            <li>去课程库选择想学的课程</li>
+                            <li>继续昨天未完成的课程</li>
+                            <li>复习已学过的内容</li>
+                        </ul>
                     </div>
                 `;
                 return;
             }
 
             let html = '';
-            appData.reports.sort((a, b) => new Date(b.date) - new Date(a.date)).forEach(report => {
-                html += renderReportItem(report);
+            plan.courses.forEach((courseId, index) => {
+                const course = appData.courses.find(c => c.id === courseId);
+                if (course) {
+                    const progress = appData.courseProgress[course.id] || { status: 'not-started', progress: 0 };
+                    html += `
+                        <div class="plan-course">
+                            <div class="plan-course-icon">${index + 1}</div>
+                            <div class="plan-course-info">
+                                <div class="plan-course-title">${course.name} ${course.type === 'required' ? '<span class="course-badge badge-required">必学</span>' : ''}</div>
+                                <div class="plan-course-meta">${course.description || ''}</div>
+                                <div style="margin-top: 8px;">
+                                    ${course.link ? `<a href="${course.link}" target="_blank" class="course-link">开始学习 →</a>` : ''}
+                                </div>
+                            </div>
+                            <div class="course-progress">
+                                <div class="progress-text">${progress.status === 'completed' ? '已完成' : progress.progress + '%'}</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress.progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
             });
 
             container.innerHTML = html;
         }
 
-        // 导出为Word
-        function exportToWord() {
-            const content = generateExportContent();
-            const blob = new Blob([content], { type: 'application/msword' });
-            const url = URL.createObjectURL(blob);
+        // ========== 课程库功能 ==========
 
-            const a = document.createElement('a');
-            a.href = url;
-            a.download = `试用期工作总结_${appData.userInfo.name || '未命名'}.doc`;
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
+        let currentFilter = 'all';
+
+        function renderCourseList() {
+            const container = document.getElementById('course-list-container');
+            let courses = appData.courses;
+
+            // 应用筛选
+            if (currentFilter === 'required') courses = courses.filter(c => c.type === 'required');
+            if (currentFilter === 'in-progress') {
+                courses = courses.filter(c => {
+                    const p = appData.courseProgress[c.id];
+                    return p && p.status === 'in-progress';
+                });
+            }
+            if (currentFilter === 'completed') {
+                courses = courses.filter(c => {
+                    const p = appData.courseProgress[c.id];
+                    return p && p.status === 'completed';
+                });
+            }
+
+            // 更新统计
+            const completed = Object.values(appData.courseProgress).filter(p => p.status === 'completed').length;
+            document.getElementById('course-stats-summary').textContent =
+                `已完成 ${completed} 门 · 共 ${appData.courses.length} 门`;
+
+            if (courses.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-secondary);">暂无课程</p>';
+                return;
+            }
+
+            let html = '';
+            courses.forEach(course => {
+                const progress = appData.courseProgress[course.id] || { status: 'not-started', progress: 0 };
+                const statusClass = progress.status === 'completed' ? 'completed' :
+                                   progress.status === 'in-progress' ? 'in-progress' :
+                                   course.type === 'required' ? 'required' : '';
+                const statusIcon = progress.status === 'completed' ? '✓' : '';
+
+                html += `
+                    <div class="course-item ${statusClass}">
+                        <div class="course-status ${progress.status === 'completed' ? 'checked' : 'unchecked'}"
+                             onclick="toggleCourseStatus(${course.id})">
+                            ${statusIcon}
+                        </div>
+                        <div class="course-info">
+                            <div class="course-title">
+                                ${course.name}
+                                ${course.type === 'required' ? '<span class="course-badge badge-required">必学</span>' :
+                                  '<span class="course-badge badge-optional">选学</span>'}
+                            </div>
+                            <div class="course-meta">
+                                <span>⏱️ ${course.duration}小时</span>
+                                <span>${course.format === 'video' ? '📹视频' : course.format === 'document' ? '📄文档' : '👨‍🏫线下'}</span>
+                                <span>${course.category === 'basic' ? '基础' : course.category === 'equipment' ? '设备' : course.category === 'safety' ? '安全' : '其他'}</span>
+                            </div>
+                            ${course.description ? `<div style="margin-top: 6px; font-size: 0.85rem; color: var(--text-secondary);">${course.description}</div>` : ''}
+                        </div>
+                        <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 8px;">
+                            ${course.link ? `<a href="${course.link}" target="_blank" class="course-link">学习 →</a>` : ''}
+                            <div class="course-progress">
+                                <div class="progress-text">${progress.progress}%</div>
+                                <div class="progress-bar">
+                                    <div class="progress-fill" style="width: ${progress.progress}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
         }
 
-        // 导出为PDF
-        function exportToPDF() {
-            const element = document.createElement('div');
-            element.innerHTML = generateExportContent();
-            element.style.padding = '40px';
-            element.style.maxWidth = '800px';
-            element.style.margin = '0 auto';
-            element.style.background = 'white';
-            document.body.appendChild(element);
+        function filterCourses(filter) {
+            currentFilter = filter;
+            document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            renderCourseList();
+        }
 
-            const opt = {
-                margin: 1,
-                filename: `试用期工作总结_${appData.userInfo.name || '未命名'}.pdf`,
-                image: { type: 'jpeg', quality: 0.98 },
-                html2canvas: { scale: 2 },
-                jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' }
+        function toggleCourseStatus(courseId) {
+            if (!appData.courseProgress[courseId]) {
+                appData.courseProgress[courseId] = { status: 'not-started', progress: 0 };
+            }
+
+            const progress = appData.courseProgress[courseId];
+            if (progress.status === 'completed') {
+                progress.status = 'not-started';
+                progress.progress = 0;
+            } else if (progress.status === 'not-started') {
+                progress.status = 'in-progress';
+                progress.progress = 50;
+            } else {
+                progress.status = 'completed';
+                progress.progress = 100;
+            }
+
+            saveData();
+            renderCourseList();
+            updateDashboard();
+        }
+
+        // ========== 日报功能 ==========
+
+        function renderReportCourseSelector() {
+            const container = document.getElementById('report-course-selector');
+            if (appData.courses.length === 0) {
+                container.innerHTML = '<p style="color: var(--text-secondary);">暂无课程</p>';
+                return;
+            }
+
+            let html = '';
+            appData.courses.forEach(course => {
+                html += `
+                    <label class="course-option">
+                        <input type="checkbox" value="${course.id}" data-course-name="${course.name}">
+                        <span>${course.name} ${course.type === 'required' ? '🔴' : ''}</span>
+                    </label>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function saveReport(event) {
+            event.preventDefault();
+
+            // 获取选中的课程
+            const selectedCourses = [];
+            document.querySelectorAll('#report-course-selector input:checked').forEach(cb => {
+                selectedCourses.push({
+                    id: parseInt(cb.value),
+                    name: cb.dataset.courseName
+                });
+            });
+
+            const report = {
+                id: Date.now(),
+                date: document.getElementById('report-date').value,
+                day: parseInt(document.getElementById('report-day').value),
+                courses: selectedCourses,
+                otherContent: document.getElementById('report-other-content').value,
+                harvest: document.getElementById('report-harvest').value,
+                problem: document.getElementById('report-problem').value,
+                plan: document.getElementById('report-plan').value,
+                suggestion: document.getElementById('report-suggestion').value
             };
 
-            html2pdf().set(opt).from(element).save().then(() => {
-                document.body.removeChild(element);
+            appData.reports.push(report);
+
+            // 更新课程进度
+            selectedCourses.forEach(c => {
+                if (!appData.courseProgress[c.id]) {
+                    appData.courseProgress[c.id] = { status: 'in-progress', progress: 50 };
+                }
             });
+
+            saveData();
+            alert('日报保存成功！');
+
+            // 重置表单
+            document.getElementById('report-date').valueAsDate = new Date();
+            document.querySelectorAll('#report-course-selector input').forEach(cb => cb.checked = false);
+            document.getElementById('report-other-content').value = '';
+            document.getElementById('report-harvest').value = '';
+            document.getElementById('report-problem').value = '';
+            document.getElementById('report-plan').value = '';
+            document.getElementById('report-suggestion').value = '';
+
+            renderReportHistory();
+            updateDashboard();
         }
 
-        // 备份数据（只在管理员模式显示）
-        function exportBackup() {
+        function renderReportHistory() {
+            const container = document.getElementById('report-history-list');
+            if (appData.reports.length === 0) {
+                container.innerHTML = '<p style="text-align: center; padding: 40px; color: var(--text-secondary);">还没有日报记录</p>';
+                return;
+            }
+
+            const sorted = [...appData.reports].sort((a, b) => new Date(b.date) - new Date(a.date));
+
+            let html = '<div style="display: flex; flex-direction: column; gap: 16px;">';
+            sorted.slice(0, 5).forEach(report => {
+                html += `
+                    <div style="padding: 16px; background: rgba(255,255,255,0.6); border-radius: 12px; border-left: 4px solid var(--warning);">
+                        <div style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 8px;">
+                            Day ${report.day} · ${report.date}
+                        </div>
+                        <div style="font-weight: 500; margin-bottom: 8px;">${report.harvest.substring(0, 50)}${report.harvest.length > 50 ? '...' : ''}</div>
+                        ${report.courses.length > 0 ? `<div style="font-size: 0.85rem; color: var(--text-secondary);">学习了：${report.courses.map(c => c.name).join('、')}</div>` : ''}
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        // ========== 管理员功能 ==========
+
+        // 课程管理
+        function renderAdminCourseList() {
+            const container = document.getElementById('admin-course-list');
+            if (appData.courses.length === 0) {
+                container.innerHTML = '<p>暂无课程，请添加</p>';
+                return;
+            }
+
+            let html = '<div style="display: flex; flex-direction: column; gap: 12px;">';
+            appData.courses.forEach(course => {
+                html += `
+                    <div style="padding: 16px; background: rgba(255,255,255,0.6); border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <div style="font-weight: 600;">${course.name} ${course.type === 'required' ? '<span style="color: var(--danger); font-size: 0.8rem;">必学</span>' : ''}</div>
+                            <div style="font-size: 0.85rem; color: var(--text-secondary);">${course.category} · ${course.duration}小时</div>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <button class="btn btn-secondary" onclick="editCourse(${course.id})" style="padding: 8px 16px; font-size: 0.85rem;">编辑</button>
+                            <button class="btn" onclick="deleteCourse(${course.id})" style="padding: 8px 16px; font-size: 0.85rem; background: rgba(239, 68, 68, 0.1); color: var(--danger);">删除</button>
+                        </div>
+                    </div>
+                `;
+            });
+            html += '</div>';
+
+            container.innerHTML = html;
+        }
+
+        function showCourseEditForm(courseId = null) {
+            document.getElementById('course-edit-form').style.display = 'block';
+            document.getElementById('course-form-title').textContent = courseId ? '编辑课程' : '添加课程';
+            document.getElementById('course-edit-id').value = courseId || '';
+
+            if (courseId) {
+                const course = appData.courses.find(c => c.id === courseId);
+                if (course) {
+                    document.getElementById('course-name').value = course.name;
+                    document.getElementById('course-type').value = course.type;
+                    document.getElementById('course-category').value = course.category;
+                    document.getElementById('course-duration').value = course.duration;
+                    document.getElementById('course-link').value = course.link;
+                    document.getElementById('course-format').value = course.format;
+                    document.getElementById('course-description').value = course.description || '';
+                    document.getElementById('course-completion-criteria').value = course.completionCriteria || '';
+                    document.getElementById('course-certification').value = course.certification || '';
+                }
+            } else {
+                // 清空表单
+                document.getElementById('course-name').value = '';
+                document.getElementById('course-type').value = 'required';
+                document.getElementById('course-category').value = 'basic';
+                document.getElementById('course-duration').value = '';
+                document.getElementById('course-link').value = '';
+                document.getElementById('course-format').value = 'video';
+                document.getElementById('course-description').value = '';
+                document.getElementById('course-completion-criteria').value = '';
+                document.getElementById('course-certification').value = '';
+            }
+        }
+
+        function hideCourseEditForm() {
+            document.getElementById('course-edit-form').style.display = 'none';
+        }
+
+        function saveCourse() {
+            const courseId = document.getElementById('course-edit-id').value;
+            const courseData = {
+                id: courseId ? parseInt(courseId) : Date.now(),
+                name: document.getElementById('course-name').value,
+                type: document.getElementById('course-type').value,
+                category: document.getElementById('course-category').value,
+                duration: parseFloat(document.getElementById('course-duration').value) || 1,
+                link: document.getElementById('course-link').value,
+                format: document.getElementById('course-format').value,
+                description: document.getElementById('course-description').value,
+                completionCriteria: document.getElementById('course-completion-criteria').value,
+                certification: document.getElementById('course-certification').value
+            };
+
+            if (!courseData.name) {
+                alert('请填写课程名称');
+                return;
+            }
+
+            if (courseId) {
+                // 编辑
+                const index = appData.courses.findIndex(c => c.id === parseInt(courseId));
+                if (index >= 0) {
+                    appData.courses[index] = courseData;
+                }
+            } else {
+                // 新增
+                appData.courses.push(courseData);
+            }
+
+            saveData();
+            hideCourseEditForm();
+            renderAdminCourseList();
+            alert('课程保存成功！');
+        }
+
+        function editCourse(courseId) {
+            showCourseEditForm(courseId);
+        }
+
+        function deleteCourse(courseId) {
+            if (!confirm('确定要删除这门课程吗？')) return;
+
+            appData.courses = appData.courses.filter(c => c.id !== courseId);
+            delete appData.courseProgress[courseId];
+
+            // 从每日计划中移除
+            Object.keys(appData.dailyPlans).forEach(day => {
+                appData.dailyPlans[day].courses = appData.dailyPlans[day].courses.filter(id => id !== courseId);
+            });
+
+            saveData();
+            renderAdminCourseList();
+        }
+
+        // 每日计划管理
+        function renderDailyPlanEditor() {
+            const container = document.getElementById('daily-plan-editor');
+            let html = '';
+
+            // 获取所有天数
+            const days = Object.keys(appData.dailyPlans).sort((a, b) => parseInt(a) - parseInt(b));
+
+            if (days.length === 0) {
+                container.innerHTML = '<p>暂无计划，请添加</p>';
+                return;
+            }
+
+            days.forEach(day => {
+                const plan = appData.dailyPlans[day];
+                html += `
+                    <div class="day-plan-item">
+                        <div class="day-plan-header">
+                            <div class="day-plan-title">Day ${day}</div>
+                            <button class="btn" onclick="deleteDayPlan(${day})" style="padding: 6px 12px; font-size: 0.8rem; background: rgba(239, 68, 68, 0.1); color: var(--danger);">删除</button>
+                        </div>
+                        <div style="margin-bottom: 12px;">
+                            <label style="font-size: 0.9rem;">备注</label>
+                            <input type="text" class="form-control" id="day-${day}-note" value="${plan.note || ''}"
+                                   onchange="updateDayNote(${day}, this.value)" placeholder="今天的学习提示..."
+                                   style="margin-top: 6px; padding: 10px;">
+                        </div>
+                        <div>
+                            <label style="font-size: 0.9rem;">推荐课程</label>
+                            <div class="course-tags" id="day-${day}-courses">
+                                ${plan.courses.map(courseId => {
+                                    const course = appData.courses.find(c => c.id === courseId);
+                                    return course ? `
+                                        <span class="course-tag">
+                                            ${course.name}
+                                            <button onclick="removeCourseFromDay(${day}, ${courseId})">×</button>
+                                        </span>
+                                    ` : '';
+                                }).join('')}
+                            </div>
+                            <div class="add-course-to-day">
+                                <select id="day-${day}-add-select">
+                                    <option value="">选择课程...</option>
+                                    ${appData.courses.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+                                </select>
+                                <button class="btn btn-primary" onclick="addCourseToDay(${day})" style="padding: 10px 16px; font-size: 0.85rem;">添加</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function addNewDayPlan() {
+            const days = Object.keys(appData.dailyPlans).map(d => parseInt(d));
+            const newDay = days.length > 0 ? Math.max(...days) + 1 : 1;
+
+            appData.dailyPlans[newDay] = {
+                courses: [],
+                note: ''
+            };
+
+            saveData();
+            renderDailyPlanEditor();
+        }
+
+        function deleteDayPlan(day) {
+            if (!confirm(`确定要删除 Day ${day} 的计划吗？`)) return;
+
+            delete appData.dailyPlans[day];
+            saveData();
+            renderDailyPlanEditor();
+        }
+
+        function updateDayNote(day, note) {
+            if (appData.dailyPlans[day]) {
+                appData.dailyPlans[day].note = note;
+                saveData();
+            }
+        }
+
+        function addCourseToDay(day) {
+            const select = document.getElementById(`day-${day}-add-select`);
+            const courseId = parseInt(select.value);
+
+            if (!courseId) {
+                alert('请选择课程');
+                return;
+            }
+
+            if (!appData.dailyPlans[day].courses.includes(courseId)) {
+                appData.dailyPlans[day].courses.push(courseId);
+                saveData();
+                renderDailyPlanEditor();
+            } else {
+                alert('该课程已在计划中');
+            }
+        }
+
+        function removeCourseFromDay(day, courseId) {
+            if (appData.dailyPlans[day]) {
+                appData.dailyPlans[day].courses = appData.dailyPlans[day].courses.filter(id => id !== courseId);
+                saveData();
+                renderDailyPlanEditor();
+            }
+        }
+
+        // 数据管理
+        function exportAllData() {
             const dataStr = JSON.stringify(appData, null, 2);
             const blob = new Blob([dataStr], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
 
             const a = document.createElement('a');
             a.href = url;
-            a.download = `试用期数据备份_${appData.userInfo.name || '未命名'}_${new Date().toISOString().split('T')[0]}.json`;
+            a.download = `培训系统数据_${new Date().toISOString().split('T')[0]}.json`;
             document.body.appendChild(a);
             a.click();
             document.body.removeChild(a);
             URL.revokeObjectURL(url);
         }
 
-        // 生成导出内容
-        function generateExportContent() {
-            const { userInfo, reports, levels, role } = appData;
-            const levelsList = getLevelsConfig()[role];
-
-            let html = `
-                <html>
-                <head>
-                    <meta charset="UTF-8">
-                    <style>
-                        body { font-family: 'Microsoft YaHei', Arial, sans-serif; line-height: 1.6; color: #333; }
-                        h1 { color: #4f46e5; border-bottom: 2px solid #e0e7ff; padding-bottom: 10px; }
-                        h2 { color: #6366f1; margin-top: 30px; }
-                        h3 { color: #7c3aed; }
-                        .info { background: #f3f4f6; padding: 15px; border-radius: 8px; margin: 20px 0; }
-                        .task { margin: 8px 0; padding: 8px; background: #f9fafb; border-radius: 4px; }
-                        .report { margin: 15px 0; padding: 15px; background: #fef3c7; border-left: 4px solid #f59e0b; border-radius: 4px; }
-                        .date { font-weight: bold; color: #6b7280; }
-                        .priority-high { color: #ef4444; font-weight: bold; }
-                        .priority-medium { color: #f59e0b; font-weight: bold; }
-                        .priority-normal { color: #10b981; font-weight: bold; }
-                    </style>
-                </head>
-                <body>
-                    <h1>试用期工作总结</h1>
-                    <div class="info">
-                        <p><strong>姓名：</strong>${userInfo.name || '未填写'}</p>
-                        <p><strong>岗位：</strong>${userInfo.position || '未填写'}</p>
-                        <p><strong>实验室：</strong>${userInfo.lab || '未填写'}</p>
-                        <p><strong>带教师傅：</strong>${userInfo.mentor || '未填写'}</p>
-                        <p><strong>生成日期：</strong>${new Date().toLocaleDateString()}</p>
-                    </div>
-
-                    <h2>一、试用期任务完成情况</h2>
-            `;
-
-            levelsList.forEach(level => {
-                const levelData = levels[level.id] || { tasks: {} };
-                const completed = Object.values(levelData.tasks).filter(t => t).length;
-                const total = level.tasks.length;
-
-                html += `
-                    <h3>${level.title}</h3>
-                    <p><strong>时间：</strong>${level.duration} · <strong>完成度：</strong>${completed}/${total}</p>
-                `;
-
-                level.tasks.forEach(task => {
-                    const isDone = levelData.tasks[task.id] ? '✓' : '○';
-                    html += `<div class="task">${isDone} ${task.title}</div>`;
-                });
-            });
-
-            html += `
-                    <h2>二、学习日报汇总</h2>
-                    <p>共记录 ${reports.length} 篇日报</p>
-            `;
-
-            reports.sort((a, b) => new Date(a.date) - new Date(b.date)).forEach((report, index) => {
-                const priorityClass = `priority-${report.priority || 'normal'}`;
-                const priorityText = {
-                    'high': '🔴 高优先级',
-                    'medium': '🟡 中优先级',
-                    'normal': '🟢 普通'
-                }[report.priority || 'normal'];
-
-                html += `
-                    <div class="report">
-                        <div class="date">日报 ${index + 1} - ${report.date} · 第${report.levelId}关</div>
-                        <p><strong>🎯 今日核心收获：</strong>${report.harvest}</p>
-                        <p><strong>❓ 遇到的问题 & 解决：</strong>${report.problem}</p>
-                        <p><strong>📌 明日目标：</strong>${report.goals} <span class="${priorityClass}">${priorityText}</span></p>
-                        ${report.suggestion ? `<p><strong>💡 对培训的建议：</strong>${report.suggestion}</p>` : ''}
-                    </div>
-                `;
-            });
-
-            html += `
-                </body>
-                </html>
-            `;
-
-            return html;
-        }
-
-        // 管理员功能：编辑关卡
-        function editLevels() {
-            document.getElementById('edit-form').classList.add('show');
-            renderLevelsEdit();
-        }
-
-        // 渲染关卡编辑表单
-        function renderLevelsEdit() {
-            const container = document.getElementById('levels-edit-container');
-            const levels = getLevelsConfig()[appData.role];
-
-            let html = '';
-            levels.forEach((level, index) => {
-                html += `
-                    <div class="level-edit-item" style="background: rgba(255,255,255,0.6); padding: 20px; border-radius: 12px; margin-bottom: 16px;">
-                        <h4 style="margin-bottom: 12px; color: var(--primary);">关卡 ${level.id}</h4>
-                        <div class="edit-field">
-                            <label>标题</label>
-                            <input type="text" id="level-${index}-title" value="${level.title}">
-                        </div>
-                        <div class="edit-field">
-                            <label>副标题</label>
-                            <input type="text" id="level-${index}-subtitle" value="${level.subtitle}">
-                        </div>
-                        <div class="edit-field">
-                            <label>时长</label>
-                            <input type="text" id="level-${index}-duration" value="${level.duration}">
-                        </div>
-                        <h5 style="margin: 16px 0 8px;">任务列表</h5>
-                        <div id="level-${index}-tasks">
-                `;
-
-                level.tasks.forEach((task, tIndex) => {
-                    html += `
-                        <div class="task-edit-item">
-                            <input type="text" id="level-${index}-task-${tIndex}-title" value="${task.title}" placeholder="任务标题">
-                            <input type="text" id="level-${index}-task-${tIndex}-desc" value="${task.desc}" placeholder="任务描述">
-                            <button type="button" class="remove-btn" onclick="this.parentElement.remove()">删除</button>
-                        </div>
-                    `;
-                });
-
-                html += `
-                        </div>
-                        <button type="button" class="add-btn" onclick="addTaskField(${index})" style="margin-top: 8px;">+ 添加任务</button>
-
-                        <h5 style="margin: 16px 0 8px;">学习资源</h5>
-                        <div id="level-${index}-resources">
-                `;
-
-                level.resources.forEach((res, rIndex) => {
-                    html += `
-                        <div class="task-edit-item">
-                            <input type="text" id="level-${index}-res-${rIndex}-title" value="${res.title}" placeholder="资源名称">
-                            <input type="text" id="level-${index}-res-${rIndex}-desc" value="${res.desc}" placeholder="资源描述">
-                            <input type="text" id="level-${index}-res-${rIndex}-url" value="${res.url}" placeholder="链接地址">
-                            <button type="button" class="remove-btn" onclick="this.parentElement.remove()">删除</button>
-                        </div>
-                    `;
-                });
-
-                html += `
-                        </div>
-                        <button type="button" class="add-btn" onclick="addResourceField(${index})" style="margin-top: 8px;">+ 添加资源</button>
-                    </div>
-                `;
-            });
-
-            container.innerHTML = html;
-        }
-
-        // 添加任务字段
-        function addTaskField(levelIndex) {
-            const container = document.getElementById(`level-${levelIndex}-tasks`);
-            const taskIndex = container.children.length;
-            const div = document.createElement('div');
-            div.className = 'task-edit-item';
-            div.innerHTML = `
-                <input type="text" id="level-${levelIndex}-task-${taskIndex}-title" placeholder="任务标题">
-                <input type="text" id="level-${levelIndex}-task-${taskIndex}-desc" placeholder="任务描述">
-                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">删除</button>
-            `;
-            container.appendChild(div);
-        }
-
-        // 添加资源字段
-        function addResourceField(levelIndex) {
-            const container = document.getElementById(`level-${levelIndex}-resources`);
-            const resIndex = container.children.length;
-            const div = document.createElement('div');
-            div.className = 'task-edit-item';
-            div.innerHTML = `
-                <input type="text" id="level-${levelIndex}-res-${resIndex}-title" placeholder="资源名称">
-                <input type="text" id="level-${levelIndex}-res-${resIndex}-desc" placeholder="资源描述">
-                <input type="text" id="level-${levelIndex}-res-${resIndex}-url" placeholder="链接地址">
-                <button type="button" class="remove-btn" onclick="this.parentElement.remove()">删除</button>
-            `;
-            container.appendChild(div);
-        }
-
-        // 添加新关卡
-        function addNewLevel() {
-            const levels = getLevelsConfig()[appData.role];
-            const newId = levels.length + 1;
-
-            levels.push({
-                id: newId,
-                title: '新关卡',
-                subtitle: '请编辑描述',
-                duration: 'Day ?',
-                tasks: [],
-                resources: []
-            });
-
-            renderLevelsEdit();
-        }
-
-        // 保存关卡配置
-        function saveLevels() {
-            const levels = [];
-            const levelItems = document.querySelectorAll('.level-edit-item');
-
-            levelItems.forEach((item, index) => {
-                const level = {
-                    id: index + 1,
-                    title: item.querySelector(`#level-${index}-title`).value,
-                    subtitle: item.querySelector(`#level-${index}-subtitle`).value,
-                    duration: item.querySelector(`#level-${index}-duration`).value,
-                    tasks: [],
-                    resources: []
-                };
-
-                const taskContainer = item.querySelector(`#level-${index}-tasks`);
-                taskContainer.querySelectorAll('.task-edit-item').forEach((taskItem, tIndex) => {
-                    level.tasks.push({
-                        id: `${index + 1}-${tIndex + 1}`,
-                        title: taskItem.querySelector('input:nth-child(1)').value,
-                        desc: taskItem.querySelector('input:nth-child(2)').value
-                    });
-                });
-
-                const resContainer = item.querySelector(`#level-${index}-resources`);
-                resContainer.querySelectorAll('.task-edit-item').forEach((resItem) => {
-                    level.resources.push({
-                        title: resItem.querySelector('input:nth-child(1)').value,
-                        desc: resItem.querySelector('input:nth-child(2)').value,
-                        url: resItem.querySelector('input:nth-child(3)').value
-                    });
-                });
-
-                levels.push(level);
-            });
-
-            appData.levelsConfig[appData.role] = levels;
-            saveData();
-
-            document.getElementById('edit-form').classList.remove('show');
-            renderLevelMap();
-            alert('配置已保存！');
-        }
-
-        // 取消编辑
-        function cancelEdit() {
-            document.getElementById('edit-form').classList.remove('show');
-        }
-
-        // 导入备份
-        function importBackup() {
+        function importData() {
             document.getElementById('import-file').click();
         }
 
-        // 处理导入
         function handleImport(event) {
             const file = event.target.files[0];
             if (!file) return;
@@ -2307,31 +1191,16 @@
             reader.readAsText(file);
         }
 
-        // 重置所有
-        function resetAll() {
+        function resetAllData() {
             if (!confirm('确定要重置所有数据吗？此操作不可恢复！')) return;
 
-            appData = {
-                role: 'engineer',
-                userInfo: { name: '', position: '', lab: '', mentor: '' },
-                levels: {},
-                reports: [],
-                currentLevel: 1,
-                isAdmin: true,
-                levelsConfig: JSON.parse(JSON.stringify(defaultLevels))
-            };
+            appData = JSON.parse(JSON.stringify(defaultData));
             saveData();
             location.reload();
         }
 
         // 启动
         init();
-
-        // 恢复管理员模式状态
-        if (appData.isAdmin) {
-            document.getElementById('admin-mode').checked = true;
-            toggleAdminMode();
-        }
     </script>
 </body>
 </html>
